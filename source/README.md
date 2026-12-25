@@ -12,12 +12,12 @@ the release page.
 
 | File | What it is |
 |---|---|
-| `RUFFLE_COMMIT` | The Ruffle commit Mugetsu is based on (nightly of 2026-10-02) |
+| `RUFFLE_COMMIT` | The Ruffle commit Mugetsu is based on (Ruffle 0.8.0, tag `v0.8.0`) |
 | `RUST_VERSION` | The Rust version releases are built with |
 | `patches/ruffle.patch` | All of Mugetsu's changes to Ruffle |
-| `patches/wgpu-core.patch`, `wgpu-hal.patch`, `gc-arena.patch`, `lyon_path.patch`, `lyon_algorithms.patch` | Changes to five libraries Ruffle uses (wgpu-core 30.0.1, wgpu-hal 30.0.1, gc-arena 0.7.0, lyon_path 1.0.7, lyon_algorithms 1.0.5 from crates.io) |
+| `patches/wgpu-core.patch`, `wgpu-hal.patch`, `gc-arena.patch`, `lyon_path.patch`, `lyon_algorithms.patch`, `gpu-allocator.patch` | Changes to six libraries Ruffle uses (wgpu-core 30.0.2, wgpu-hal 30.0.2, gc-arena 0.7.0, lyon_path 1.0.7, lyon_algorithms 1.0.5, gpu-allocator 0.28.0 from crates.io) |
 | `pgo/aqw.profdata.zip` | The speed profile (PGO): counts of which code runs most while playing AQW, recorded with a measuring build. The compiler uses it to optimize for real play. It holds function names and counts only. |
-| `build-windows.ps1`, `build-linux.sh`, `build-macos.sh` | Download Ruffle at `RUFFLE_COMMIT` and the five libraries, apply the patches and build (Windows, Linux, macOS) |
+| `build-windows.ps1`, `build-linux.sh`, `build-macos.sh` | Download Ruffle at `RUFFLE_COMMIT` and the six libraries, apply the patches and build (Windows, Linux, macOS) |
 | `release/`, `release-linux/`, `release-macos/` | The other files in the Windows zip, the Linux archive and the macOS zip (readme, license texts, notices) |
 | `notes/` | Release notes, used for the draft release |
 
@@ -77,8 +77,8 @@ Speed:
   cleanup.
 - Memory leaks fixed (weak-keyed `Dictionary`, unused game files freed), plus a faster memory
   allocator.
-- DirectX 12: a faster command recorder and fixes, used by default on Intel and Qualcomm
-  graphics.
+- DirectX 12: a faster command recorder and fixes, used by default on Windows, except on
+  AMD graphics (Vulkan).
 
 Looking and working like Flash:
 - 9-slice scaling (`scale9Grid`): stretched boxes keep their corners.
@@ -98,7 +98,7 @@ Comments in the code marked `AQW build:` explain each change.
 
 Mugetsu's changes are licensed under the GNU General Public License 3.0 (see `LICENSE` at the
 top of this repository). Ruffle is dual-licensed MIT / Apache-2.0, wgpu-core, wgpu-hal,
-lyon_path and lyon_algorithms are MIT / Apache-2.0 and gc-arena is MIT / CC0; their licenses
+lyon_path, lyon_algorithms and gpu-allocator are MIT / Apache-2.0 and gc-arena is MIT / CC0; their licenses
 still apply to their code, and the release files include all license texts and notices.
 
 Mugetsu isn't affiliated with or endorsed by Artix Entertainment or the Ruffle project.

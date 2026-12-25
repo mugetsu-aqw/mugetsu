@@ -1,0 +1,302 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 79f5431..511b017 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -71,24 +71,6 @@ vulkan = ["dep:ash"]
+ name = "gpu_allocator"
+ path = "src/lib.rs"
+ 
+-[[example]]
+-name = "d3d12-buffer-winrs"
+-path = "examples/d3d12-buffer-winrs.rs"
+-required-features = ["d3d12"]
+-
+-[[example]]
+-name = "metal-buffer"
+-path = "examples/metal-buffer.rs"
+-required-features = ["metal"]
+-
+-[[example]]
+-name = "vulkan-buffer"
+-path = "examples/vulkan-buffer.rs"
+-required-features = [
+-    "vulkan",
+-    "ash/loaded",
+-]
+-
+ [dependencies.ash]
+ version = "0.38"
+ features = ["debug"]
+@@ -121,17 +103,6 @@ default-features = false
+ version = "2.0"
+ default-features = false
+ 
+-[dev-dependencies.ash]
+-version = "0.38"
+-features = [
+-    "debug",
+-    "loaded",
+-]
+-default-features = false
+-
+-[dev-dependencies.env_logger]
+-version = "0.11"
+-
+ [target.'cfg(target_vendor = "apple")'.dependencies.objc2]
+ version = "0.6"
+ optional = true
+@@ -158,23 +129,11 @@ features = [
+ optional = true
+ default-features = false
+ 
+-[target.'cfg(target_vendor = "apple")'.dev-dependencies.objc2-metal]
+-version = "0.3"
+-features = ["MTLPixelFormat"]
+-default-features = false
+-
+ [target."cfg(windows)".dependencies.windows]
+-version = ">=0.53, <=0.62"
++version = "0.62"
+ features = [
+     "Win32_Graphics_Direct3D12",
+     "Win32_Graphics_Dxgi_Common",
+ ]
+ optional = true
+ 
+-[target."cfg(windows)".dev-dependencies.windows]
+-version = ">=0.58, <=0.62"
+-features = [
+-    "Win32_Graphics_Direct3D",
+-    "Win32_Graphics_Direct3D12",
+-    "Win32_Graphics_Dxgi_Common",
+-]
+diff --git a/src/d3d12/mod.rs b/src/d3d12/mod.rs
+index 9cb9a0f..9691b08 100644
+--- a/src/d3d12/mod.rs
++++ b/src/d3d12/mod.rs
+@@ -5,6 +5,7 @@ use core::{
+     fmt,
+     // TODO: Remove when bumping MSRV to 1.80
+     mem::size_of_val,
++    sync::atomic::{AtomicBool, AtomicU32, Ordering},
+ };
+ #[cfg(feature = "std")]
+ use std::backtrace::Backtrace;
+@@ -263,6 +264,11 @@ struct MemoryBlock {
+     heap: ID3D12Heap,
+     size: u64,
+     sub_allocator: Box<dyn SubAllocator>,
++    /// AQW build: when it became empty, if it is (see `AQW_PACKED`).
++    empty_since: u32,
++    /// AQW build: a size and alignment it had no gap for, since something in it was freed last:
++    /// nothing as big needs to look through its gaps again.
++    no_gap_for: Option<(u64, u64)>,
+ }
+ impl MemoryBlock {
+     fn new(
+@@ -286,6 +292,7 @@ impl MemoryBlock {
+                 HeapCategory::OtherTexture => D3D12_HEAP_FLAG_ALLOW_ONLY_NON_RT_DS_TEXTURES,
+             };
+ 
++            AQW_BLOCKS_MADE.fetch_add(1, Ordering::Relaxed);
+             let mut heap = None;
+             let hr = unsafe { device.CreateHeap(&desc, &mut heap) };
+             match hr {
+@@ -311,12 +318,38 @@ impl MemoryBlock {
+             heap,
+             size,
+             sub_allocator,
++            empty_since: AQW_NOW.load(Ordering::Relaxed),
++            no_gap_for: None,
+         })
+     }
+ }
+ 
++/// AQW build: the memory blocks are filled one after the other, and an empty one is given back
++/// after `HOLD_MS`.
++///
++/// What a game shows comes and goes, in all sizes. This library puts a new thing into the block
++/// made last if it has room; after a while all blocks are half empty then, each kept by the few
++/// things in it that stayed (AQW: 1,525 MB in use in 2,377 MB of blocks). With the first block
++/// that has room, what stays gathers in the first blocks, and the last ones empty out. Making a
++/// block takes about a millisecond, so an empty one isn't given back at once: when a room
++/// changes, it's needed again right away.
++pub static AQW_PACKED: AtomicBool = AtomicBool::new(false);
++/// AQW build: the time in ms, for `HOLD_MS` (kept up to date by who uses this library).
++pub static AQW_NOW: AtomicU32 = AtomicU32::new(0);
++/// AQW build: how many blocks were made so far, and how many given back.
++pub static AQW_BLOCKS_MADE: AtomicU32 = AtomicU32::new(0);
++pub static AQW_BLOCKS_FREED: AtomicU32 = AtomicU32::new(0);
++
++const HOLD_MS: u32 = 2000;
++
+ #[derive(Debug)]
+ struct MemoryType {
++    /// AQW build: the blocks with room, in the order they're tried in.
++    order: Vec<usize>,
++    /// AQW build: there may be empty blocks (see `AQW_PACKED`).
++    any_empty: bool,
++    /// AQW build: the memory of blocks that are gone (see `Allocator::aqw_take_freed`).
++    freed: Vec<ID3D12Heap>,
+     memory_blocks: Vec<Option<MemoryBlock>>,
+     committed_allocations: CommittedAllocationStatistics,
+     memory_location: MemoryLocation,
+@@ -390,8 +423,33 @@ impl MemoryType {
+         }
+ 
+         let mut empty_block_index = None;
+-        for (mem_block_i, mem_block) in self.memory_blocks.iter_mut().enumerate().rev() {
+-            if let Some(mem_block) = mem_block {
++        self.order.clear();
++        for (i, mem_block) in self.memory_blocks.iter().enumerate().rev() {
++            let Some(mem_block) = mem_block else {
++                if empty_block_index.is_none() {
++                    empty_block_index = Some(i);
++                }
++                continue;
++            };
++            let sub_allocator = &mem_block.sub_allocator;
++            let no_gap = |(least, aligned)| size >= least && alignment >= aligned;
++            if sub_allocator.supports_general_allocations()
++                && mem_block.size - sub_allocator.allocated() >= size
++                && !mem_block.no_gap_for.is_some_and(no_gap)
++            {
++                self.order.push(i);
++            }
++        }
++        // AQW build: the first one first, those with nothing in them last (see `AQW_PACKED`).
++        if AQW_PACKED.load(Ordering::Relaxed) {
++            let blocks = &self.memory_blocks;
++            self.order.sort_unstable_by_key(|&i| {
++                let block = blocks[i].as_ref();
++                (block.is_none_or(|block| block.sub_allocator.is_empty()), i)
++            });
++        }
++        for &mem_block_i in &self.order {
++            if let Some(mem_block) = &mut self.memory_blocks[mem_block_i] {
+                 let allocation = mem_block.sub_allocator.allocate(
+                     size,
+                     alignment,
+@@ -414,11 +472,15 @@ impl MemoryType {
+                             name: Some(desc.name.into()),
+                         });
+                     }
+-                    Err(AllocationError::OutOfMemory) => {} // Block is full, continue search.
+-                    Err(err) => return Err(err),            // Unhandled error, return.
++                    // Block is full, continue search.
++                    Err(AllocationError::OutOfMemory) => {
++                        let least = mem_block.no_gap_for;
++                        if least.is_none_or(|least| size <= least.0 && alignment <= least.1) {
++                            mem_block.no_gap_for = Some((size, alignment));
++                        }
++                    }
++                    Err(err) => return Err(err), // Unhandled error, return.
+                 }
+-            } else if empty_block_index.is_none() {
+-                empty_block_index = Some(mem_block_i);
+             }
+         }
+ 
+@@ -479,6 +541,7 @@ impl MemoryType {
+             .ok_or_else(|| AllocationError::Internal("Memory block must be Some.".into()))?;
+ 
+         mem_block.sub_allocator.free(allocation.chunk_id)?;
++        mem_block.no_gap_for = None;
+ 
+         // We only want to destroy this now-empty block if it is either a dedicated/personal
+         // allocation, or a block supporting sub-allocations that is not the last one (ensuring
+@@ -487,6 +550,15 @@ impl MemoryType {
+             !mem_block.sub_allocator.supports_general_allocations()
+                 || self.active_general_blocks > 1;
+         if mem_block.sub_allocator.is_empty() && is_dedicated_or_not_last_general_block {
++            // AQW build: not yet (see `AQW_PACKED`).
++            if AQW_PACKED.load(Ordering::Relaxed)
++                && mem_block.sub_allocator.supports_general_allocations()
++            {
++                mem_block.empty_since = AQW_NOW.load(Ordering::Relaxed);
++                self.any_empty = true;
++                return Ok(());
++            }
++
+             let block = self.memory_blocks[block_idx]
+                 .take()
+                 .ok_or_else(|| AllocationError::Internal("Memory block must be Some.".into()))?;
+@@ -495,11 +567,39 @@ impl MemoryType {
+                 self.active_general_blocks -= 1;
+             }
+ 
+-            // Note that `block` will be destroyed on `drop` here
++            self.freed.push(block.heap);
++            AQW_BLOCKS_FREED.fetch_add(1, Ordering::Relaxed);
+         }
+ 
+         Ok(())
+     }
++
++    /// AQW build: gives back a block that has been empty for `hold` ms, if there is one.
++    /// Returns whether there was.
++    fn release_empty(&mut self, hold: u32) -> bool {
++        if !self.any_empty {
++            return false;
++        }
++        let now = AQW_NOW.load(Ordering::Relaxed);
++        self.any_empty = false;
++        for slot in &mut self.memory_blocks {
++            let Some(block) = slot else { continue };
++            let sub_allocator = &block.sub_allocator;
++            if self.active_general_blocks > 1
++                && sub_allocator.supports_general_allocations()
++                && sub_allocator.is_empty()
++            {
++                self.any_empty = true;
++                if now.wrapping_sub(block.empty_since) >= hold {
++                    self.freed.extend(slot.take().map(|block| block.heap));
++                    AQW_BLOCKS_FREED.fetch_add(1, Ordering::Relaxed);
++                    self.active_general_blocks -= 1;
++                    return true;
++                }
++            }
++        }
++        false
++    }
+ }
+ 
+ pub struct Allocator {
+@@ -595,6 +695,9 @@ impl Allocator {
+             .enumerate()
+             .map(
+                 |(i, &(heap_category, memory_location, heap_properties))| MemoryType {
++                    order: Vec::default(),
++                    any_empty: false,
++                    freed: Vec::default(),
+                     memory_blocks: Vec::default(),
+                     memory_location,
+                     heap_category,
+@@ -684,10 +787,27 @@ impl Allocator {
+         }
+ 
+         self.memory_types[allocation.memory_type_index].free(allocation)?;
++        for memory_type in &mut self.memory_types {
++            memory_type.release_empty(HOLD_MS);
++        }
+ 
+         Ok(())
+     }
+ 
++    /// AQW build: the memory of the blocks that went since the last call. Dropping it gives it
++    /// back to the system, which takes several milliseconds a block.
++    pub fn aqw_take_freed(&mut self) -> Vec<ID3D12Heap> {
++        let freed = self.memory_types.iter_mut().flat_map(|of_type| of_type.freed.drain(..));
++        freed.collect()
++    }
++
++    /// AQW build: lets go of all empty blocks (but one of a type) at once.
++    pub fn aqw_release_empty(&mut self) {
++        for memory_type in &mut self.memory_types {
++            while memory_type.release_empty(0) {}
++        }
++    }
++
+     pub fn rename_allocation(&mut self, allocation: &mut Allocation, name: &str) -> Result<()> {
+         allocation.name = Some(name.into());
+ 

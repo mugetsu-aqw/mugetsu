@@ -1,8 +1,8 @@
 diff --git a/src/command/mod.rs b/src/command/mod.rs
-index e61429e..2193d97 100644
+index fa9d594..110fe34 100644
 --- a/src/command/mod.rs
 +++ b/src/command/mod.rs
-@@ -734,6 +734,15 @@ impl InnerCommandEncoder {
+@@ -754,6 +754,15 @@ impl InnerCommandEncoder {
          Ok(())
      }
  
@@ -18,7 +18,7 @@ index e61429e..2193d97 100644
      /// Finish the current command buffer, if any, and add it to the
      /// end of [`self.list`][l].
      ///
-@@ -1042,6 +1051,35 @@ impl CommandEncoder {
+@@ -1082,6 +1091,35 @@ impl CommandEncoder {
          Self::drain_barriers(raw, base, snatch_guard);
      }
  
@@ -54,12 +54,15 @@ index e61429e..2193d97 100644
      pub(crate) fn drain_barriers(
          raw: &mut dyn hal::DynCommandEncoder,
          base: &mut Tracker,
-@@ -1310,6 +1348,8 @@ impl CommandEncoder {
+@@ -1350,6 +1388,11 @@ impl CommandEncoder {
  
          // Close the encoder, unless it was closed already by a render or compute pass.
          cmd_buf_data.encoder.close_if_open()?;
 +        // AQW build: combine the command buffers now, on the thread that encoded them.
-+        cmd_buf_data.encoder.merge()?;
++        // (Not with a query set to resolve: that goes between two of them when submitting.)
++        if cmd_buf_data.deferred_query_set_resolves.is_empty() {
++            cmd_buf_data.encoder.merge()?;
++        }
  
          // Note: if we want to stop tracking the swapchain texture view,
          // this is the place to do it.
@@ -298,7 +301,7 @@ index 1c0ac26..fc18a07 100644
  
      pub fn queue_get_timestamp_period(&self, queue_id: QueueId) -> f32 {
 diff --git a/src/device/resource.rs b/src/device/resource.rs
-index 2e09f25..39a7625 100644
+index dc4de79..28fea4f 100644
 --- a/src/device/resource.rs
 +++ b/src/device/resource.rs
 @@ -1100,8 +1100,11 @@ impl Device {
@@ -315,7 +318,7 @@ index 2e09f25..39a7625 100644
  
          let timestamp_normalization_bind_group = Snatchable::new(unsafe {
              // SAFETY: The size passed here must not overflow the buffer.
-@@ -1665,8 +1668,11 @@ impl Device {
+@@ -1667,8 +1670,11 @@ impl Device {
              view_formats: hal_view_formats,
          };
  
@@ -329,7 +332,7 @@ index 2e09f25..39a7625 100644
  
          let clear_mode = if hal_usage
              .intersects(wgt::TextureUses::DEPTH_STENCIL_WRITE | wgt::TextureUses::COLOR_TARGET)
-@@ -5364,6 +5370,11 @@ impl Device {
+@@ -5366,6 +5372,11 @@ impl Device {
                      }
                  }
  
@@ -342,10 +345,10 @@ index 2e09f25..39a7625 100644
                  if let Some(present) = surface.presentation.lock().take() {
                      if present.acquired_texture.is_some() {
 diff --git a/src/lib.rs b/src/lib.rs
-index 212aeff..54aed95 100644
+index cf78118..f94e216 100644
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -251,3 +251,60 @@ mod tests {
+@@ -249,3 +249,71 @@ mod tests {
          assert_eq!(get_greatest_common_divisor(7, 7), 7);
      }
  }
@@ -355,6 +358,8 @@ index 212aeff..54aed95 100644
 +/// allocation that ran out of memory).
 +pub fn aqw_flush_encoder_drops() {
 +    device::flush_encoder_drops();
++    #[cfg(all(windows, dx12))]
++    hal::dx12::aqw_flush_blocks();
 +}
 +
 +/// AQW build: textures created inside `f` get GPU memory blocks of their own for their
@@ -397,6 +402,15 @@ index 212aeff..54aed95 100644
 +    )
 +}
 +
++/// AQW build: how many Direct3D 12 memory blocks were made so far, and the ms those took (all
++/// of them, and the longest); and the same for those given back. For Ruffle's perf log.
++pub fn aqw_blocks() -> [(u32, f64, f64); 2] {
++    #[cfg(all(windows, dx12))]
++    return hal::dx12::aqw_blocks();
++    #[cfg(not(all(windows, dx12)))]
++    [(0, 0.0, 0.0); 2]
++}
++
 +/// AQW build: counters for Ruffle's perf log.
 +pub mod aqw_stats {
 +    use core::sync::atomic::AtomicUsize;
@@ -407,10 +421,10 @@ index 212aeff..54aed95 100644
 +    pub static ACTIVE_SUBMISSIONS: AtomicUsize = AtomicUsize::new(0);
 +}
 diff --git a/src/resource.rs b/src/resource.rs
-index b97bbdf..5d1d756 100644
+index fc7150a..e97594d 100644
 --- a/src/resource.rs
 +++ b/src/resource.rs
-@@ -1261,8 +1261,11 @@ impl StagingBuffer {
+@@ -1270,8 +1270,11 @@ impl StagingBuffer {
              memory_flags: hal::MemoryFlags::TRANSIENT,
          };
  

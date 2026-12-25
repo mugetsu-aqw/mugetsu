@@ -33,9 +33,10 @@ The resulting app is: source/build/out/Mugetsu.app
 
 Environment:
   MUGETSU_RUFFLE_REMOTE  Ruffle git remote or local clone
-  MUGETSU_CRATES_DIR     directory containing wgpu-core-30.0.1,
-                         wgpu-hal-30.0.1, gc-arena-0.7.0,
-                         lyon_path-1.0.7 and lyon_algorithms-1.0.5
+  MUGETSU_CRATES_DIR     directory containing wgpu-core-30.0.2,
+                         wgpu-hal-30.0.2, gc-arena-0.7.0,
+                         lyon_path-1.0.7, lyon_algorithms-1.0.5
+                         and gpu-allocator-0.28.0
   MACOSX_DEPLOYMENT_TARGET
                          minimum macOS version (default: 11.0)
 USAGE
@@ -70,13 +71,14 @@ run git -C "$ruffle" -c advice.detachedHead=false checkout -q FETCH_HEAD
 # 2. Mugetsu's changes to Ruffle.
 run git -C "$ruffle" apply --whitespace=nowarn "$root/patches/ruffle.patch"
 
-# 3. The five libraries Mugetsu changes, from crates.io, patched into ruffle/patches/.
+# 3. The six libraries Mugetsu changes, from crates.io, patched into ruffle/patches/.
 crates=(
-    "wgpu-core:30.0.1"
-    "wgpu-hal:30.0.1"
+    "wgpu-core:30.0.2"
+    "wgpu-hal:30.0.2"
     "gc-arena:0.7.0"
     "lyon_path:1.0.7"
     "lyon_algorithms:1.0.5"
+    "gpu-allocator:0.28.0"
 )
 mkdir -p "$ruffle/patches"
 for crate in "${crates[@]}"; do

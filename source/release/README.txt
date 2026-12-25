@@ -28,9 +28,10 @@ Requirements
 ------------
   - Windows 10 or 11, 64-bit
   - A graphics card with DirectX 12 or Vulkan support (NVIDIA GTX 600, AMD Radeon HD 7000,
-    Intel 6th-gen Core or newer). Mugetsu uses DirectX 12: it is as fast as Vulkan or
-    faster in the game and the graphics driver holds far less memory. Without DirectX 12,
-    or if it does not start, Mugetsu uses Vulkan and tells you so.
+    Intel 6th-gen Core or newer). Mugetsu uses DirectX 12, where the graphics driver holds
+    far less memory, and Vulkan on AMD graphics (since 3.0.0; some players had crashes with
+    DirectX 12 there). If one of the two is missing or does not start, Mugetsu uses the
+    other and tells you so.
     To choose yourself, right-click Mugetsu's title bar: Graphics: Automatic (recommended),
     Vulkan or DirectX 12. Mugetsu restarts with your choice and remembers it. Try the other
     one if the game window stays black or stutters.
@@ -51,11 +52,16 @@ How to use
   3. Log in as usual.
   Closing the game window closes everything.
 
+  Updating: when a new version is out, Mugetsu says so, and "Update now" puts it in place.
+  The version you had stays in this folder: right-click the game, "Go back to ..." switches
+  back. Coming from 2.0.3 or older, download the zip once more by hand.
+
   Settings: right-click anywhere on the game for Mugetsu's menu:
   Performance mode (fewer pixels: faster on weak graphics), Frame interpolation (smoother
   motion on strong PCs, off by default; with it on, also Frame pacing and an FPS limit),
-  Memory limit, Free memory now, Show FPS and Update reminders. Point at a setting to see
-  what it does. F11 (or Alt+Enter) switches full screen.
+  Memory limit, Free memory now, Show FPS, Update reminders and, after an update, Go back
+  to the version before. Point at a setting to see what it does. F11 (or Alt+Enter)
+  switches full screen.
 
 Safety and privacy
 ------------------
@@ -66,8 +72,9 @@ Safety and privacy
     (ciscobinary.openh264.org) to download the free OpenH264 video decoder that Ruffle
     uses for in-game videos (checked against a fixed checksum before use); and once at
     startup, to GitHub to check whether there's a newer Mugetsu version (nothing about you
-    is sent; it only shows a message, nothing is downloaded). To switch the check off, put
-    an empty file named no-update-check next to Mugetsu.exe.
+    is sent). A new version is only downloaded if you click "Update now": from Mugetsu's
+    releases on GitHub, and it is only used if its SHA-256 matches the one GitHub lists. To
+    switch the check off, put an empty file named no-update-check next to Mugetsu.exe.
   - The log file contains no account details (no email, username or chat).
   - No Windows settings are changed. While it is open, Mugetsu runs at high priority and
     asks Windows not to slow it down for power saving.
@@ -92,8 +99,8 @@ Notes
 Licenses
 --------
 Mugetsu is a modified build of Ruffle (dual-licensed MIT / Apache-2.0) using modified
-wgpu-core and wgpu-hal (MIT / Apache-2.0), gc-arena (MIT / CC0), and lyon_path and
-lyon_algorithms (MIT / Apache-2.0). Mugetsu's own changes are licensed under the GNU
+wgpu-core, wgpu-hal, gpu-allocator, lyon_path and lyon_algorithms (MIT / Apache-2.0) and
+gc-arena (MIT / CC0). Mugetsu's own changes are licensed under the GNU
 General Public License 3.0, and its source code is published at
 https://github.com/mugetsu-aqw/mugetsu/tree/main/source (each release is built from it by
 GitHub). The license texts are in the LICENSES folder, and the notices and license texts

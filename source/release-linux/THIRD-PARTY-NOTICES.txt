@@ -2,7 +2,7 @@ THIRD-PARTY NOTICES
 ===================
 
 Mugetsu is a modified build of Ruffle and includes the
-following 434 open-source libraries and a font. Their copyright notices and
+following 436 open-source libraries and a font. Their copyright notices and
 license texts follow.
 
 ------------------------------------------------------------------------------
@@ -14,17 +14,18 @@ Used by:
   - anyhow 1.0.104 (MIT OR Apache-2.0)
   - arboard 3.7.0 (MIT OR Apache-2.0)
   - color 0.3.3 (Apache-2.0 OR MIT)
+  - constant_time_eq 0.6.1 (CC0-1.0 OR MIT-0 OR Apache-2.0)
   - fdeflate 0.3.7 (MIT OR Apache-2.0)
   - fearless_simd 0.4.1 (Apache-2.0 OR MIT)
   - half 2.7.1 (MIT OR Apache-2.0)
   - image 0.25.10 (MIT OR Apache-2.0)
-  - itoa 1.0.18 (MIT OR Apache-2.0)
+  - itoa 1.0.19 (MIT OR Apache-2.0)
   - libc 0.2.191 (MIT OR Apache-2.0)
   - linebender_resource_handle 0.1.1 (Apache-2.0 OR MIT)
   - litrs 1.0.1 (MIT OR Apache-2.0)
   - miniz_oxide 0.8.9 (MIT OR Zlib OR Apache-2.0)
-  - naga 30.0.1 (MIT OR Apache-2.0)
-  - naga-types 30.0.1 (MIT OR Apache-2.0)
+  - naga 30.0.2 (MIT OR Apache-2.0)
+  - naga-types 30.0.2 (MIT OR Apache-2.0)
   - num-conv 0.2.2 (MIT OR Apache-2.0)
   - owned_ttf_parser 0.25.1 (Apache-2.0)
   - pin-project-lite 0.2.17 (Apache-2.0 OR MIT)
@@ -37,10 +38,10 @@ Used by:
   - serde_json 1.0.154 (MIT OR Apache-2.0)
   - simdutf8 0.1.5 (MIT OR Apache-2.0)
   - syn 2.0.119 (MIT OR Apache-2.0)
-  - syn 3.0.9 (MIT OR Apache-2.0)
+  - syn 3.0.10 (MIT OR Apache-2.0)
   - sync_wrapper 1.0.2 (Apache-2.0)
   - thiserror 1.0.69 (MIT OR Apache-2.0)
-  - thiserror 2.0.18 (MIT OR Apache-2.0)
+  - thiserror 2.0.21 (MIT OR Apache-2.0)
   - time 0.3.55 (MIT OR Apache-2.0)
   - time-core 0.1.9 (MIT OR Apache-2.0)
   - typed-path 0.13.0 (MIT OR Apache-2.0)
@@ -48,12 +49,12 @@ Used by:
   - utf8parse 0.2.2 (Apache-2.0 OR MIT)
   - vello_common 0.1.0 (Apache-2.0 OR MIT)
   - vello_cpu 0.1.0 (Apache-2.0 OR MIT)
-  - wgpu 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-core 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-core-deps-windows-linux-android 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-hal 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-naga-bridge 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-types 30.0.1 (MIT OR Apache-2.0)
+  - wgpu 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-core 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-core-deps-windows-linux-android 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-hal 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-naga-bridge 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-types 30.0.2 (MIT OR Apache-2.0)
 
 Apache License
                            Version 2.0, January 2004
@@ -473,7 +474,7 @@ Used by:
   - futures-lite 2.6.1 (Apache-2.0 OR MIT)
   - gc-arena 0.7.0 (MIT)
   - glow 0.17.0 (MIT OR Apache-2.0 OR Zlib)
-  - itoa 1.0.18 (MIT OR Apache-2.0)
+  - itoa 1.0.19 (MIT OR Apache-2.0)
   - khronos-egl 6.0.0 (MIT/Apache-2.0)
   - lazy_static 1.5.1 (MIT OR Apache-2.0)
   - linux-raw-sys 0.12.1 (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
@@ -494,16 +495,16 @@ Used by:
   - serde_json 1.0.154 (MIT OR Apache-2.0)
   - smol_str 0.2.2 (MIT OR Apache-2.0)
   - syn 2.0.119 (MIT OR Apache-2.0)
-  - syn 3.0.9 (MIT OR Apache-2.0)
+  - syn 3.0.10 (MIT OR Apache-2.0)
   - thiserror 1.0.69 (MIT OR Apache-2.0)
-  - thiserror 2.0.18 (MIT OR Apache-2.0)
+  - thiserror 2.0.21 (MIT OR Apache-2.0)
   - tinyvec 1.13.3 (Zlib OR Apache-2.0 OR MIT)
   - typed-path 0.13.0 (MIT OR Apache-2.0)
   - unic-langid 0.9.6 (MIT OR Apache-2.0)
   - unic-langid-impl 0.9.6 (MIT OR Apache-2.0)
   - unic-langid-macros 0.9.6 (MIT OR Apache-2.0)
   - unicode-ident 1.0.27 ((MIT OR Apache-2.0) AND Unicode-3.0)
-  - winnow 1.0.4 (MIT)
+  - winnow 1.0.5 (MIT)
   - x11-dl 2.21.0 (MIT)
   - zmij 1.0.23 (MIT)
 
@@ -548,7 +549,7 @@ Used by:
   - bitstream-io 4.10.0 (MIT/Apache-2.0)
   - block-buffer 0.10.4 (MIT OR Apache-2.0)
   - bstr 1.13.1 (MIT OR Apache-2.0)
-  - bumpalo 3.20.3 (MIT OR Apache-2.0)
+  - bumpalo 3.20.4 (MIT OR Apache-2.0)
   - bytemuck 1.25.2 (Zlib OR Apache-2.0 OR MIT)
   - bzip2 0.6.1 (MIT OR Apache-2.0)
   - cfg-if 1.0.5 (MIT OR Apache-2.0)
@@ -570,7 +571,7 @@ Used by:
   - downcast-rs 1.2.1 (MIT/Apache-2.0)
   - either 1.19.0 (MIT OR Apache-2.0)
   - encoding_rs 0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause)
-  - enumset 1.1.13 (MIT/Apache-2.0)
+  - enumset 1.1.15 (MIT/Apache-2.0)
   - equivalent 1.0.3 (Apache-2.0 OR MIT)
   - euclid 0.22.14 (MIT OR Apache-2.0)
   - event-listener 5.4.2 (Apache-2.0 OR MIT)
@@ -599,12 +600,12 @@ Used by:
   - khronos-egl 6.0.0 (MIT/Apache-2.0)
   - kurbo 0.13.1 (Apache-2.0 OR MIT)
   - lazy_static 1.5.1 (MIT OR Apache-2.0)
-  - libz-sys 1.1.31 (MIT OR Apache-2.0)
+  - libz-sys 1.1.33 (MIT OR Apache-2.0)
   - linux-raw-sys 0.12.1 (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
   - linux-raw-sys 0.4.15 (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT)
   - lock_api 0.4.14 (MIT OR Apache-2.0)
   - log 0.4.35 (MIT OR Apache-2.0)
-  - mime 0.3.17 (MIT OR Apache-2.0)
+  - mime 0.3.18 (MIT OR Apache-2.0)
   - nohash-hasher 0.2.0 (Apache-2.0 OR MIT)
   - num-bigint 0.4.8 (MIT OR Apache-2.0)
   - num-complex 0.4.6 (MIT OR Apache-2.0)
@@ -628,8 +629,8 @@ Used by:
   - publicsuffix 2.3.0 (MIT/Apache-2.0)
   - rayon 1.12.0 (MIT OR Apache-2.0)
   - rayon-core 1.13.0 (MIT OR Apache-2.0)
-  - regex-automata 0.4.18 (MIT OR Apache-2.0)
-  - regex-syntax 0.8.11 (MIT OR Apache-2.0)
+  - regex-automata 0.4.19 (MIT OR Apache-2.0)
+  - regex-syntax 0.8.12 (MIT OR Apache-2.0)
   - renderdoc-sys 1.1.0 (MIT OR Apache-2.0)
   - roxmltree 0.20.0 (MIT OR Apache-2.0)
   - rustc-demangle 0.1.28 (MIT/Apache-2.0)
@@ -641,7 +642,7 @@ Used by:
   - scopeguard 1.2.0 (MIT OR Apache-2.0)
   - self_cell 1.3.0 (Apache-2.0 OR GPL-2.0-only)
   - sha2 0.10.9 (MIT OR Apache-2.0)
-  - smallvec 1.16.4 (MIT OR Apache-2.0)
+  - smallvec 1.16.6 (MIT OR Apache-2.0)
   - smol_str 0.2.2 (MIT OR Apache-2.0)
   - socket2 0.6.5 (MIT OR Apache-2.0)
   - static_assertions 1.1.0 (MIT OR Apache-2.0)
@@ -660,13 +661,14 @@ Used by:
   - unicode-segmentation 1.13.3 (MIT OR Apache-2.0)
   - unicode-width 0.2.3 (MIT OR Apache-2.0)
   - url 2.5.8 (MIT OR Apache-2.0)
-  - utf8_iter 1.0.4 (Apache-2.0 OR MIT)
-  - uuid 1.29.0 (Apache-2.0 OR MIT)
+  - utf8_iter 1.1.0 (Apache-2.0 OR MIT)
+  - utf_types 1.0.0 (Apache-2.0 OR MIT)
+  - uuid 1.29.3 (Apache-2.0 OR MIT)
   - vec_map 0.8.2 (MIT/Apache-2.0)
   - weezl 0.1.12 (MIT OR Apache-2.0)
   - x11rb 0.13.2 (MIT OR Apache-2.0)
   - x11rb-protocol 0.13.2 (MIT OR Apache-2.0)
-  - zeroize 1.9.1 (Apache-2.0 OR MIT)
+  - zeroize 1.9.2 (Apache-2.0 OR MIT)
   - zune-core 0.5.3 (MIT OR Apache-2.0 OR Zlib)
   - zune-jpeg 0.5.15 (MIT OR Apache-2.0 OR Zlib)
 
@@ -1047,7 +1049,7 @@ Used by:
   - anstyle-query 1.1.5 (MIT OR Apache-2.0)
   - colorchoice 1.0.5 (MIT OR Apache-2.0)
   - cookie_store 0.22.1 (MIT OR Apache-2.0)
-  - crc32fast 1.5.3 (MIT OR Apache-2.0)
+  - crc32fast 1.5.5 (MIT OR Apache-2.0)
   - dpi 0.1.2 (Apache-2.0 AND MIT)
   - foreign-types 0.3.2 (MIT/Apache-2.0)
   - foreign-types-shared 0.1.1 (MIT/Apache-2.0)
@@ -1055,7 +1057,7 @@ Used by:
   - is_terminal_polyfill 1.70.2 (MIT OR Apache-2.0)
   - native-tls 0.2.18 (MIT OR Apache-2.0)
   - no_std_io2 0.9.4 (Apache-2.0 OR MIT)
-  - openssl 0.10.81 (Apache-2.0)
+  - openssl 0.10.82 (Apache-2.0)
   - quick-error 2.0.1 (MIT/Apache-2.0)
   - rustdct 0.7.1 (MIT OR Apache-2.0)
   - rustfft 6.4.1 (MIT OR Apache-2.0)
@@ -1271,15 +1273,15 @@ Used by:
   - anstyle 1.0.14 (MIT OR Apache-2.0)
   - anstyle-parse 1.0.0 (MIT OR Apache-2.0)
   - anstyle-query 1.1.5 (MIT OR Apache-2.0)
-  - clap 4.6.7 (MIT OR Apache-2.0)
+  - clap 4.6.8 (MIT OR Apache-2.0)
   - clap_builder 4.6.7 (MIT OR Apache-2.0)
-  - clap_lex 1.1.1 (MIT OR Apache-2.0)
+  - clap_lex 1.1.2 (MIT OR Apache-2.0)
   - colorchoice 1.0.5 (MIT OR Apache-2.0)
   - is_terminal_polyfill 1.70.2 (MIT OR Apache-2.0)
-  - toml_datetime 1.1.2+spec-1.1.0 (MIT OR Apache-2.0)
-  - toml_edit 0.25.17+spec-1.1.0 (MIT OR Apache-2.0)
+  - toml_datetime 1.1.3+spec-1.1.0 (MIT OR Apache-2.0)
+  - toml_edit 0.25.19+spec-1.1.0 (MIT OR Apache-2.0)
   - toml_parser 1.1.5+spec-1.1.0 (MIT OR Apache-2.0)
-  - toml_writer 1.1.3+spec-1.1.0 (MIT OR Apache-2.0)
+  - toml_writer 1.2.0+spec-1.1.0 (MIT OR Apache-2.0)
 
 Copyright (c) Individual contributors
 
@@ -1692,8 +1694,8 @@ Used by:
   - num-complex 0.4.6 (MIT OR Apache-2.0)
   - num-integer 0.1.47 (MIT OR Apache-2.0)
   - num-traits 0.2.19 (MIT OR Apache-2.0)
-  - regex-automata 0.4.18 (MIT OR Apache-2.0)
-  - regex-syntax 0.8.11 (MIT OR Apache-2.0)
+  - regex-automata 0.4.19 (MIT OR Apache-2.0)
+  - regex-syntax 0.8.12 (MIT OR Apache-2.0)
 
 Copyright (c) 2014 The Rust Project Developers
 
@@ -1822,7 +1824,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - bumpalo 3.20.3 (MIT OR Apache-2.0)
+  - bumpalo 3.20.4 (MIT OR Apache-2.0)
 
 Copyright (c) 2019 Nick Fitzgerald
 
@@ -1883,7 +1885,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ------------------------------------------------------------------------------
 Used by:
-  - bytes 1.12.1 (MIT)
+  - bytes 1.12.2 (MIT)
 
 Copyright (c) 2018 Carl Lerche
 
@@ -1996,7 +1998,7 @@ THE SOFTWARE.
 Used by:
   - cfg-if 1.0.5 (MIT OR Apache-2.0)
   - openssl-probe 0.2.2 (MIT OR Apache-2.0)
-  - openssl-sys 0.9.117 (MIT)
+  - openssl-sys 0.9.118 (MIT)
   - rustc-demangle 0.1.28 (MIT/Apache-2.0)
   - scoped-tls 1.0.1 (MIT/Apache-2.0)
   - socket2 0.6.5 (MIT OR Apache-2.0)
@@ -2061,7 +2063,8 @@ DEALINGS IN THE SOFTWARE.
 Used by:
   - chardetng 0.1.17 (Apache-2.0 OR MIT)
   - encoding_rs 0.8.44 ((Apache-2.0 OR MIT) AND BSD-3-Clause)
-  - utf8_iter 1.0.4 (Apache-2.0 OR MIT)
+  - utf8_iter 1.1.0 (Apache-2.0 OR MIT)
+  - utf_types 1.0.0 (Apache-2.0 OR MIT)
 
 Copyright Mozilla Foundation
 
@@ -2335,13 +2338,13 @@ limitations under the License.
 
 ------------------------------------------------------------------------------
 Used by:
-  - clap 4.6.7 (MIT OR Apache-2.0)
+  - clap 4.6.8 (MIT OR Apache-2.0)
   - clap_builder 4.6.7 (MIT OR Apache-2.0)
-  - clap_lex 1.1.1 (MIT OR Apache-2.0)
-  - toml_datetime 1.1.2+spec-1.1.0 (MIT OR Apache-2.0)
-  - toml_edit 0.25.17+spec-1.1.0 (MIT OR Apache-2.0)
+  - clap_lex 1.1.2 (MIT OR Apache-2.0)
+  - toml_datetime 1.1.3+spec-1.1.0 (MIT OR Apache-2.0)
+  - toml_edit 0.25.19+spec-1.1.0 (MIT OR Apache-2.0)
   - toml_parser 1.1.5+spec-1.1.0 (MIT OR Apache-2.0)
-  - toml_writer 1.1.3+spec-1.1.0 (MIT OR Apache-2.0)
+  - toml_writer 1.2.0+spec-1.1.0 (MIT OR Apache-2.0)
 
 Apache License
                            Version 2.0, January 2004
@@ -2600,6 +2603,152 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+------------------------------------------------------------------------------
+Used by:
+  - constant_time_eq 0.6.1 (CC0-1.0 OR MIT-0 OR Apache-2.0)
+  - gc-arena 0.7.0 (MIT)
+
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
+    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN
+    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
+    INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
+    REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS
+    PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM
+    THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED
+    HEREUNDER.
+
+Statement of Purpose
+
+The laws of most jurisdictions throughout the world automatically confer
+exclusive Copyright and Related Rights (defined below) upon the creator
+and subsequent owner(s) (each and all, an "owner") of an original work of
+authorship and/or a database (each, a "Work").
+
+Certain owners wish to permanently relinquish those rights to a Work for
+the purpose of contributing to a commons of creative, cultural and
+scientific works ("Commons") that the public can reliably and without fear
+of later claims of infringement build upon, modify, incorporate in other
+works, reuse and redistribute as freely as possible in any form whatsoever
+and for any purposes, including without limitation commercial purposes.
+These owners may contribute to the Commons to promote the ideal of a free
+culture and the further production of creative, cultural and scientific
+works, or to gain reputation or greater distribution for their Work in
+part through the use and efforts of others.
+
+For these and/or other purposes and motivations, and without any
+expectation of additional consideration or compensation, the person
+associating CC0 with a Work (the "Affirmer"), to the extent that he or she
+is an owner of Copyright and Related Rights in the Work, voluntarily
+elects to apply CC0 to the Work and publicly distribute the Work under its
+terms, with knowledge of his or her Copyright and Related Rights in the
+Work and the meaning and intended legal effect of CC0 on those rights.
+
+1. Copyright and Related Rights. A Work made available under CC0 may be
+protected by copyright and related or neighboring rights ("Copyright and
+Related Rights"). Copyright and Related Rights include, but are not
+limited to, the following:
+
+  i. the right to reproduce, adapt, distribute, perform, display,
+     communicate, and translate a Work;
+ ii. moral rights retained by the original author(s) and/or performer(s);
+iii. publicity and privacy rights pertaining to a person's image or
+     likeness depicted in a Work;
+ iv. rights protecting against unfair competition in regards to a Work,
+     subject to the limitations in paragraph 4(a), below;
+  v. rights protecting the extraction, dissemination, use and reuse of data
+     in a Work;
+ vi. database rights (such as those arising under Directive 96/9/EC of the
+     European Parliament and of the Council of 11 March 1996 on the legal
+     protection of databases, and under any national implementation
+     thereof, including any amended or successor version of such
+     directive); and
+vii. other similar, equivalent or corresponding rights throughout the
+     world based on applicable law or treaty, and any national
+     implementations thereof.
+
+2. Waiver. To the greatest extent permitted by, but not in contravention
+of, applicable law, Affirmer hereby overtly, fully, permanently,
+irrevocably and unconditionally waives, abandons, and surrenders all of
+Affirmer's Copyright and Related Rights and associated claims and causes
+of action, whether now known or unknown (including existing as well as
+future claims and causes of action), in the Work (i) in all territories
+worldwide, (ii) for the maximum duration provided by applicable law or
+treaty (including future time extensions), (iii) in any current or future
+medium and for any number of copies, and (iv) for any purpose whatsoever,
+including without limitation commercial, advertising or promotional
+purposes (the "Waiver"). Affirmer makes the Waiver for the benefit of each
+member of the public at large and to the detriment of Affirmer's heirs and
+successors, fully intending that such Waiver shall not be subject to
+revocation, rescission, cancellation, termination, or any other legal or
+equitable action to disrupt the quiet enjoyment of the Work by the public
+as contemplated by Affirmer's express Statement of Purpose.
+
+3. Public License Fallback. Should any part of the Waiver for any reason
+be judged legally invalid or ineffective under applicable law, then the
+Waiver shall be preserved to the maximum extent permitted taking into
+account Affirmer's express Statement of Purpose. In addition, to the
+extent the Waiver is so judged Affirmer hereby grants to each affected
+person a royalty-free, non transferable, non sublicensable, non exclusive,
+irrevocable and unconditional license to exercise Affirmer's Copyright and
+Related Rights in the Work (i) in all territories worldwide, (ii) for the
+maximum duration provided by applicable law or treaty (including future
+time extensions), (iii) in any current or future medium and for any number
+of copies, and (iv) for any purpose whatsoever, including without
+limitation commercial, advertising or promotional purposes (the
+"License"). The License shall be deemed effective as of the date CC0 was
+applied by Affirmer to the Work. Should any part of the License for any
+reason be judged legally invalid or ineffective under applicable law, such
+partial invalidity or ineffectiveness shall not invalidate the remainder
+of the License, and in such case Affirmer hereby affirms that he or she
+will not (i) exercise any of his or her remaining Copyright and Related
+Rights in the Work or (ii) assert any associated claims and causes of
+action with respect to the Work, in either case contrary to Affirmer's
+express Statement of Purpose.
+
+4. Limitations and Disclaimers.
+
+ a. No trademark or patent rights held by Affirmer are waived, abandoned,
+    surrendered, licensed or otherwise affected by this document.
+ b. Affirmer offers the Work as-is and makes no representations or
+    warranties of any kind concerning the Work, express, implied,
+    statutory or otherwise, including without limitation warranties of
+    title, merchantability, fitness for a particular purpose, non
+    infringement, or the absence of latent or other defects, accuracy, or
+    the present or absence of errors, whether or not discoverable, all to
+    the greatest extent permissible under applicable law.
+ c. Affirmer disclaims responsibility for clearing rights of other persons
+    that may apply to the Work or any use thereof, including without
+    limitation any person's Copyright and Related Rights in the Work.
+    Further, Affirmer disclaims responsibility for obtaining any necessary
+    consents, permissions or other rights required for any use of the
+    Work.
+ d. Affirmer understands and acknowledges that Creative Commons is not a
+    party to this document and has no duty or obligation with respect to
+    this CC0 or use of the Work.
+
+------------------------------------------------------------------------------
+Used by:
+  - constant_time_eq 0.6.1 (CC0-1.0 OR MIT-0 OR Apache-2.0)
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
@@ -3215,7 +3364,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - crc32fast 1.5.3 (MIT OR Apache-2.0)
+  - crc32fast 1.5.5 (MIT OR Apache-2.0)
 
 MIT License
 
@@ -4821,7 +4970,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - enumset 1.1.13 (MIT/Apache-2.0)
+  - enumset 1.1.15 (MIT/Apache-2.0)
 
 Copyright (c) 2017-2025 Alissa Rao <aura@aura.moe>
 
@@ -5204,7 +5353,7 @@ DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - flash-lso 0.6.0 (MIT)
+  - flash-lso 0.7.0 (MIT)
 
 MIT License
 
@@ -5554,20 +5703,20 @@ DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - flv-rs 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - naga-agal 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - naga-pixelbender 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - pixel_bender 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_common 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_core 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_desktop 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_frontend_utils 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_render 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_render_wgpu 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_video 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_video_external 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_video_software 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
-  - ruffle_wstr 0.8.0-nightly.2026.11.10 (MIT OR Apache-2.0)
+  - flv-rs 0.8.0 (MIT OR Apache-2.0)
+  - naga-agal 0.8.0 (MIT OR Apache-2.0)
+  - naga-pixelbender 0.8.0 (MIT OR Apache-2.0)
+  - pixel_bender 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_common 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_core 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_desktop 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_frontend_utils 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_render 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_render_wgpu 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_video 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_video_external 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_video_software 0.8.0 (MIT OR Apache-2.0)
+  - ruffle_wstr 0.8.0 (MIT OR Apache-2.0)
 
 # Ruffle
 
@@ -7568,132 +7717,6 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-Used by:
-  - gc-arena 0.7.0 (MIT)
-
-Creative Commons Legal Code
-
-CC0 1.0 Universal
-
-    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
-    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN
-    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
-    INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
-    REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS
-    PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM
-    THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED
-    HEREUNDER.
-
-Statement of Purpose
-
-The laws of most jurisdictions throughout the world automatically confer
-exclusive Copyright and Related Rights (defined below) upon the creator
-and subsequent owner(s) (each and all, an "owner") of an original work of
-authorship and/or a database (each, a "Work").
-
-Certain owners wish to permanently relinquish those rights to a Work for
-the purpose of contributing to a commons of creative, cultural and
-scientific works ("Commons") that the public can reliably and without fear
-of later claims of infringement build upon, modify, incorporate in other
-works, reuse and redistribute as freely as possible in any form whatsoever
-and for any purposes, including without limitation commercial purposes.
-These owners may contribute to the Commons to promote the ideal of a free
-culture and the further production of creative, cultural and scientific
-works, or to gain reputation or greater distribution for their Work in
-part through the use and efforts of others.
-
-For these and/or other purposes and motivations, and without any
-expectation of additional consideration or compensation, the person
-associating CC0 with a Work (the "Affirmer"), to the extent that he or she
-is an owner of Copyright and Related Rights in the Work, voluntarily
-elects to apply CC0 to the Work and publicly distribute the Work under its
-terms, with knowledge of his or her Copyright and Related Rights in the
-Work and the meaning and intended legal effect of CC0 on those rights.
-
-1. Copyright and Related Rights. A Work made available under CC0 may be
-protected by copyright and related or neighboring rights ("Copyright and
-Related Rights"). Copyright and Related Rights include, but are not
-limited to, the following:
-
-  i. the right to reproduce, adapt, distribute, perform, display,
-     communicate, and translate a Work;
- ii. moral rights retained by the original author(s) and/or performer(s);
-iii. publicity and privacy rights pertaining to a person's image or
-     likeness depicted in a Work;
- iv. rights protecting against unfair competition in regards to a Work,
-     subject to the limitations in paragraph 4(a), below;
-  v. rights protecting the extraction, dissemination, use and reuse of data
-     in a Work;
- vi. database rights (such as those arising under Directive 96/9/EC of the
-     European Parliament and of the Council of 11 March 1996 on the legal
-     protection of databases, and under any national implementation
-     thereof, including any amended or successor version of such
-     directive); and
-vii. other similar, equivalent or corresponding rights throughout the
-     world based on applicable law or treaty, and any national
-     implementations thereof.
-
-2. Waiver. To the greatest extent permitted by, but not in contravention
-of, applicable law, Affirmer hereby overtly, fully, permanently,
-irrevocably and unconditionally waives, abandons, and surrenders all of
-Affirmer's Copyright and Related Rights and associated claims and causes
-of action, whether now known or unknown (including existing as well as
-future claims and causes of action), in the Work (i) in all territories
-worldwide, (ii) for the maximum duration provided by applicable law or
-treaty (including future time extensions), (iii) in any current or future
-medium and for any number of copies, and (iv) for any purpose whatsoever,
-including without limitation commercial, advertising or promotional
-purposes (the "Waiver"). Affirmer makes the Waiver for the benefit of each
-member of the public at large and to the detriment of Affirmer's heirs and
-successors, fully intending that such Waiver shall not be subject to
-revocation, rescission, cancellation, termination, or any other legal or
-equitable action to disrupt the quiet enjoyment of the Work by the public
-as contemplated by Affirmer's express Statement of Purpose.
-
-3. Public License Fallback. Should any part of the Waiver for any reason
-be judged legally invalid or ineffective under applicable law, then the
-Waiver shall be preserved to the maximum extent permitted taking into
-account Affirmer's express Statement of Purpose. In addition, to the
-extent the Waiver is so judged Affirmer hereby grants to each affected
-person a royalty-free, non transferable, non sublicensable, non exclusive,
-irrevocable and unconditional license to exercise Affirmer's Copyright and
-Related Rights in the Work (i) in all territories worldwide, (ii) for the
-maximum duration provided by applicable law or treaty (including future
-time extensions), (iii) in any current or future medium and for any number
-of copies, and (iv) for any purpose whatsoever, including without
-limitation commercial, advertising or promotional purposes (the
-"License"). The License shall be deemed effective as of the date CC0 was
-applied by Affirmer to the Work. Should any part of the License for any
-reason be judged legally invalid or ineffective under applicable law, such
-partial invalidity or ineffectiveness shall not invalidate the remainder
-of the License, and in such case Affirmer hereby affirms that he or she
-will not (i) exercise any of his or her remaining Copyright and Related
-Rights in the Work or (ii) assert any associated claims and causes of
-action with respect to the Work, in either case contrary to Affirmer's
-express Statement of Purpose.
-
-4. Limitations and Disclaimers.
-
- a. No trademark or patent rights held by Affirmer are waived, abandoned,
-    surrendered, licensed or otherwise affected by this document.
- b. Affirmer offers the Work as-is and makes no representations or
-    warranties of any kind concerning the Work, express, implied,
-    statutory or otherwise, including without limitation warranties of
-    title, merchantability, fitness for a particular purpose, non
-    infringement, or the absence of latent or other defects, accuracy, or
-    the present or absence of errors, whether or not discoverable, all to
-    the greatest extent permissible under applicable law.
- c. Affirmer disclaims responsibility for clearing rights of other persons
-    that may apply to the Work or any use thereof, including without
-    limitation any person's Copyright and Related Rights in the Work.
-    Further, Affirmer disclaims responsibility for obtaining any necessary
-    consents, permissions or other rights required for any use of the
-    Work.
- d. Affirmer understands and acknowledges that Creative Commons is not a
-    party to this document and has no duty or obligation with respect to
-    this CC0 or use of the Work.
 
 ------------------------------------------------------------------------------
 Used by:
@@ -10478,7 +10501,7 @@ DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - id3 1.17.2 (MIT)
+  - id3 1.17.4 (MIT)
 
 The MIT License (MIT)
 
@@ -10859,7 +10882,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - libbz2-rs-sys 0.2.5 (bzip2-1.0.6)
+  - libbz2-rs-sys 0.2.6 (bzip2-1.0.6)
 
 --------------------------------------------------------------------------
 
@@ -11277,7 +11300,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - libz-sys 1.1.31 (MIT OR Apache-2.0)
+  - libz-sys 1.1.33 (MIT OR Apache-2.0)
 
 Copyright (c) 2014 Alex Crichton
 Copyright (c) 2020 Josh Triplett
@@ -11911,7 +11934,7 @@ DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - mime 0.3.17 (MIT OR Apache-2.0)
+  - mime 0.3.18 (MIT OR Apache-2.0)
 
 Copyright (c) 2014 Sean McArthur
 
@@ -11985,7 +12008,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ------------------------------------------------------------------------------
 Used by:
-  - mio 1.2.4 (MIT)
+  - mio 1.2.5 (MIT)
 
 Copyright (c) 2014 Carl Lerche and other MIO contributors
 
@@ -12248,14 +12271,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - naga 30.0.1 (MIT OR Apache-2.0)
-  - naga-types 30.0.1 (MIT OR Apache-2.0)
-  - wgpu 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-core 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-core-deps-windows-linux-android 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-hal 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-naga-bridge 30.0.1 (MIT OR Apache-2.0)
-  - wgpu-types 30.0.1 (MIT OR Apache-2.0)
+  - naga 30.0.2 (MIT OR Apache-2.0)
+  - naga-types 30.0.2 (MIT OR Apache-2.0)
+  - wgpu 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-core 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-core-deps-windows-linux-android 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-hal 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-naga-bridge 30.0.2 (MIT OR Apache-2.0)
+  - wgpu-types 30.0.2 (MIT OR Apache-2.0)
 
 MIT License
 
@@ -12362,7 +12385,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - nix 0.31.3 (MIT)
+  - nix 0.31.4 (MIT)
 
 The MIT License (MIT)
 
@@ -12511,7 +12534,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - openssl 0.10.81 (Apache-2.0)
+  - openssl 0.10.82 (Apache-2.0)
 
 Copyright 2011-2017 Google Inc.
           2013 Jack Lloyd
@@ -13405,7 +13428,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - quick-xml 0.37.5 (MIT)
+  - quick-xml 0.41.0 (MIT)
 
 The MIT License (MIT)
 
@@ -13433,7 +13456,7 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - rand 0.10.3 (MIT OR Apache-2.0)
+  - rand 0.10.4 (MIT OR Apache-2.0)
 
 Apache License
                         Version 2.0, January 2004
@@ -13614,7 +13637,7 @@ END OF TERMS AND CONDITIONS
 
 ------------------------------------------------------------------------------
 Used by:
-  - rand 0.10.3 (MIT OR Apache-2.0)
+  - rand 0.10.4 (MIT OR Apache-2.0)
 
 Copyright 2018 Developers of the Rand project
 Copyright (c) 2014 The Rust Project Developers
@@ -14537,7 +14560,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - rustls-pki-types 1.15.1 (MIT OR Apache-2.0)
+  - rustls-pki-types 1.16.0 (MIT OR Apache-2.0)
 
 Apache License
                         Version 2.0, January 2004
@@ -14743,7 +14766,7 @@ limitations under the License.
 
 ------------------------------------------------------------------------------
 Used by:
-  - rustls-pki-types 1.15.1 (MIT OR Apache-2.0)
+  - rustls-pki-types 1.16.0 (MIT OR Apache-2.0)
 
 Copyright (c) 2023 Dirkjan Ochtman <dirkjan@ochtman.nl>
 
@@ -15334,7 +15357,7 @@ the following restrictions:
 
 ------------------------------------------------------------------------------
 Used by:
-  - smallvec 1.16.4 (MIT OR Apache-2.0)
+  - smallvec 1.16.6 (MIT OR Apache-2.0)
 
 Copyright (c) 2018 The Servo Project Developers
 
@@ -15389,7 +15412,7 @@ THE SOFTWARE.
 ------------------------------------------------------------------------------
 Used by:
   - spin 0.9.9 (MIT)
-  - zip 9.4.1 (MIT)
+  - zip 9.7.0 (MIT)
 
 The MIT License (MIT)
 
@@ -17000,7 +17023,7 @@ DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - uuid 1.29.0 (Apache-2.0 OR MIT)
+  - uuid 1.29.3 (Apache-2.0 OR MIT)
 
 Copyright (c) 2014 The Rust Project Developers
 Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
@@ -17087,11 +17110,11 @@ THE SOFTWARE.
 ------------------------------------------------------------------------------
 Used by:
   - wayland-backend 0.3.17 (MIT)
-  - wayland-client 0.31.11 (MIT)
-  - wayland-cursor 0.31.11 (MIT)
-  - wayland-protocols 0.32.9 (MIT)
-  - wayland-protocols-plasma 0.3.9 (MIT)
-  - wayland-protocols-wlr 0.3.9 (MIT)
+  - wayland-client 0.31.15 (MIT)
+  - wayland-cursor 0.31.14 (MIT)
+  - wayland-protocols 0.32.13 (MIT)
+  - wayland-protocols-plasma 0.3.12 (MIT)
+  - wayland-protocols-wlr 0.3.12 (MIT)
   - wayland-sys 0.31.11 (MIT)
 
 Copyright (c) 2015 Elinor Berger
@@ -17348,7 +17371,7 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - webbrowser 1.2.5 (MIT OR Apache-2.0)
+  - webbrowser 1.2.7 (MIT OR Apache-2.0)
 
 Apache License
                         Version 2.0, January 2004
@@ -17543,7 +17566,7 @@ limitations under the License.
 
 ------------------------------------------------------------------------------
 Used by:
-  - webbrowser 1.2.5 (MIT OR Apache-2.0)
+  - webbrowser 1.2.7 (MIT OR Apache-2.0)
 
 The MIT License (MIT)
 
@@ -18394,7 +18417,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ------------------------------------------------------------------------------
 Used by:
-  - zbus 6.2.1 (MIT)
+  - zbus 6.3.0 (MIT)
   - zbus_utils 6.1.0 (MIT)
 
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
@@ -18425,7 +18448,7 @@ DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - zcheapstr 1.1.0 (MIT)
+  - zcheapstr 1.2.0 (MIT)
 
 Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
 
@@ -18720,7 +18743,7 @@ DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
-  - zeroize 1.9.1 (Apache-2.0 OR MIT)
+  - zeroize 1.9.2 (Apache-2.0 OR MIT)
 
 Copyright (c) 2018-2026 The RustCrypto Project Developers
 
@@ -18980,7 +19003,7 @@ Apache License
 
 ------------------------------------------------------------------------------
 Used by:
-  - zruntime 0.2.2 (MIT)
+  - zruntime 0.2.3 (MIT)
 
 Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors
 

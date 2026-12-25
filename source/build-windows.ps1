@@ -40,11 +40,12 @@ Run git @('-C', $ruffle, 'apply', '--whitespace=nowarn', (Join-Path $root 'patch
 
 # 3. The libraries Mugetsu changes, from crates.io, patched into ruffle\patches\.
 $crates = @(
-    @{ Name = 'wgpu-core'; Version = '30.0.1' },
-    @{ Name = 'wgpu-hal'; Version = '30.0.1' },
+    @{ Name = 'wgpu-core'; Version = '30.0.2' },
+    @{ Name = 'wgpu-hal'; Version = '30.0.2' },
     @{ Name = 'gc-arena'; Version = '0.7.0' },
     @{ Name = 'lyon_path'; Version = '1.0.7' },
-    @{ Name = 'lyon_algorithms'; Version = '1.0.5' }
+    @{ Name = 'lyon_algorithms'; Version = '1.0.5' },
+    @{ Name = 'gpu-allocator'; Version = '0.28.0' }
 )
 New-Item -ItemType Directory -Force (Join-Path $ruffle 'patches') | Out-Null
 foreach ($crate in $crates) {

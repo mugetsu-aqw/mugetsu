@@ -16,7 +16,7 @@ index 621eea4..e1a6455 100644
                  idle_fence,
                  idle_event,
 diff --git a/src/dx12/command.rs b/src/dx12/command.rs
-index 9e90e26..e822657 100644
+index 9e90e26..9f794bb 100644
 --- a/src/dx12/command.rs
 +++ b/src/dx12/command.rs
 @@ -2,7 +2,6 @@ use alloc::vec::Vec;
@@ -92,7 +92,37 @@ index 9e90e26..e822657 100644
      unsafe fn begin_pass(&mut self, kind: super::PassKind, label: crate::Label) {
          let list = self.list.as_ref().unwrap();
          self.pass.kind = kind;
-@@ -388,67 +436,91 @@ impl super::CommandEncoder {
+@@ -98,7 +146,7 @@ impl super::CommandEncoder {
+         self.pass.dirty_root_elements = 0;
+         self.pass.dirty_vertex_buffers = 0;
+         unsafe {
+-            list.SetDescriptorHeaps(&[
++            list.SetDescriptorHeaps([
+                 Some(self.shared.heap_views.raw.clone()),
+                 Some(self.shared.sampler_heap.heap().clone()),
+             ])
+@@ -107,7 +155,7 @@ impl super::CommandEncoder {
+ 
+     unsafe fn end_pass(&mut self) {
+         let list = self.list.as_ref().unwrap();
+-        unsafe { list.SetDescriptorHeaps(&[]) };
++        // The recorder never unbound heaps between passes. Replay checks the next pair.
+         if self.pass.has_label {
+             unsafe { list.EndEvent() };
+         }
+@@ -120,10 +168,7 @@ impl super::CommandEncoder {
+             let index = self.pass.dirty_vertex_buffers.trailing_zeros();
+             self.pass.dirty_vertex_buffers ^= 1 << index;
+             unsafe {
+-                list.IASetVertexBuffers(
+-                    index,
+-                    Some(&self.pass.vertex_buffers[index as usize..][..1]),
+-                );
++                list.IASetVertexBuffers(index, self.pass.vertex_buffers[index as usize]);
+             }
+         }
+     }
+@@ -388,67 +433,91 @@ impl super::CommandEncoder {
  impl crate::CommandEncoder for super::CommandEncoder {
      type A = super::Api;
  
@@ -223,7 +253,7 @@ index 9e90e26..e822657 100644
      unsafe fn transition_buffers<'a, T>(&mut self, barriers: T)
      where
          T: Iterator<Item = crate::BufferBarrier<'a, super::Buffer>>,
-@@ -840,17 +912,14 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -840,17 +909,14 @@ impl crate::CommandEncoder for super::CommandEncoder {
              )
          };
      }
@@ -244,7 +274,47 @@ index 9e90e26..e822657 100644
          unsafe {
              list.EmitRaytracingAccelerationStructurePostbuildInfo(
                  &Direct3D12::D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_DESC {
-@@ -1014,12 +1083,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -908,7 +974,6 @@ impl crate::CommandEncoder for super::CommandEncoder {
+ 
+         let mut color_views =
+             [Direct3D12::D3D12_CPU_DESCRIPTOR_HANDLE { ptr: 0 }; crate::MAX_COLOR_ATTACHMENTS];
+-        let mut rtv_pool = self.rtv_pool.lock();
+         for (rtv, cat) in color_views.iter_mut().zip(desc.color_attachments.iter()) {
+             if let Some(cat) = cat.as_ref() {
+                 if cat.target.view.dimension == wgt::TextureViewDimension::D3 {
+@@ -923,7 +988,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
+                             },
+                         },
+                     };
+-                    let handle = rtv_pool.alloc_handle()?;
++                    // 2D passes already have persistent views. Only 3D slices allocate.
++                    let handle = self.rtv_pool.lock().alloc_handle()?;
+                     unsafe {
+                         self.device.CreateRenderTargetView(
+                             &cat.target.view.texture,
+@@ -940,8 +1006,6 @@ impl crate::CommandEncoder for super::CommandEncoder {
+                 *rtv = self.null_rtv_handle.raw;
+             }
+         }
+-        drop(rtv_pool);
+-
+         let ds_view = desc.depth_stencil_attachment.as_ref().map(|ds| {
+             if ds.target.usage == wgt::TextureUses::DEPTH_STENCIL_WRITE {
+                 ds.target.view.handle_dsv_rw.as_ref().unwrap().raw
+@@ -953,10 +1017,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
+         let list = self.list.as_ref().unwrap();
+         unsafe {
+             list.OMSetRenderTargets(
+-                desc.color_attachments.len() as u32,
+-                Some(color_views.as_ptr()),
+-                false,
+-                ds_view.as_ref().map(core::ptr::from_ref),
++                &color_views[..desc.color_attachments.len()],
++                ds_view,
+             )
+         };
+ 
+@@ -1014,12 +1076,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
              }
          }
  
@@ -259,7 +329,18 @@ index 9e90e26..e822657 100644
          }
  
          let raw_vp = Direct3D12::D3D12_VIEWPORT {
-@@ -1236,13 +1301,17 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1036,8 +1094,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
+             right: desc.extent.width as i32,
+             bottom: desc.extent.height as i32,
+         };
+-        unsafe { list.RSSetViewports(core::slice::from_ref(&raw_vp)) };
+-        unsafe { list.RSSetScissorRects(core::slice::from_ref(&raw_rect)) };
++        unsafe { list.RSSetViewports(raw_vp) };
++        unsafe { list.RSSetScissorRects(raw_rect) };
+ 
+         Ok(())
+     }
+@@ -1236,13 +1294,17 @@ impl crate::CommandEncoder for super::CommandEncoder {
      }
  
      unsafe fn set_render_pipeline(&mut self, pipeline: &super::RenderPipeline) {
@@ -280,7 +361,25 @@ index 9e90e26..e822657 100644
  
          unsafe { list.SetPipelineState(&pipeline.raw) };
          unsafe { list.IASetPrimitiveTopology(pipeline.topology) };
-@@ -1360,6 +1429,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1300,7 +1362,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
+             self.list
+                 .as_ref()
+                 .unwrap()
+-                .RSSetViewports(core::slice::from_ref(&raw_vp))
++                .RSSetViewports(raw_vp)
+         }
+     }
+     unsafe fn set_scissor_rect(&mut self, rect: &crate::Rect<u32>) {
+@@ -1314,7 +1376,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
+             self.list
+                 .as_ref()
+                 .unwrap()
+-                .RSSetScissorRects(core::slice::from_ref(&raw_rect))
++                .RSSetScissorRects(raw_rect)
+         }
+     }
+     unsafe fn set_stencil_reference(&mut self, value: u32) {
+@@ -1360,6 +1422,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
              )
          }
      }
@@ -289,7 +388,7 @@ index 9e90e26..e822657 100644
      unsafe fn draw_mesh_tasks(
          &mut self,
          group_count_x: u32,
-@@ -1368,7 +1439,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1368,7 +1432,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
      ) {
          self.prepare_dispatch([group_count_x, group_count_y, group_count_z]);
          let cmd_list6: Direct3D12::ID3D12GraphicsCommandList6 =
@@ -298,7 +397,7 @@ index 9e90e26..e822657 100644
          unsafe {
              cmd_list6.DispatchMesh(group_count_x, group_count_y, group_count_z);
          }
-@@ -1451,6 +1522,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1451,6 +1515,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
              )
          }
      }
@@ -307,7 +406,7 @@ index 9e90e26..e822657 100644
      unsafe fn draw_mesh_tasks_indirect(
          &mut self,
          buffer: &<Self::A as crate::Api>::Buffer,
-@@ -1459,7 +1532,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1459,7 +1525,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
      ) {
          self.prepare_dispatch([0; 3]);
          let cmd_list6: Direct3D12::ID3D12GraphicsCommandList6 =
@@ -316,7 +415,7 @@ index 9e90e26..e822657 100644
          let Some(cmd_signature) = &self.shared.cmd_signatures.draw_mesh else {
              panic!("Feature `MESH_SHADING` not enabled");
          };
-@@ -1507,6 +1580,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1507,6 +1573,8 @@ impl crate::CommandEncoder for super::CommandEncoder {
              )
          }
      }
@@ -325,7 +424,7 @@ index 9e90e26..e822657 100644
      unsafe fn draw_mesh_tasks_indirect_count(
          &mut self,
          buffer: &<Self::A as crate::Api>::Buffer,
-@@ -1517,7 +1592,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1517,7 +1585,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
      ) {
          self.prepare_dispatch([0; 3]);
          let cmd_list6: Direct3D12::ID3D12GraphicsCommandList6 =
@@ -334,7 +433,7 @@ index 9e90e26..e822657 100644
          let Some(ref command_signature) = self.shared.cmd_signatures.draw_mesh else {
              panic!("Feature `MESH_SHADING` not enabled");
          };
-@@ -1558,13 +1633,17 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1558,13 +1626,17 @@ impl crate::CommandEncoder for super::CommandEncoder {
      }
  
      unsafe fn set_compute_pipeline(&mut self, pipeline: &super::ComputePipeline) {
@@ -355,7 +454,7 @@ index 9e90e26..e822657 100644
  
          unsafe { list.SetPipelineState(&pipeline.raw) }
      }
-@@ -1612,6 +1691,10 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1612,6 +1684,10 @@ impl crate::CommandEncoder for super::CommandEncoder {
          }
      }
  
@@ -366,7 +465,7 @@ index 9e90e26..e822657 100644
      unsafe fn build_acceleration_structures<'a, T>(
          &mut self,
          _descriptor_count: u32,
-@@ -1628,12 +1711,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1628,12 +1704,7 @@ impl crate::CommandEncoder for super::CommandEncoder {
      {
          // Implement using `BuildRaytracingAccelerationStructure`:
          // https://microsoft.github.io/DirectX-Specs/d3d/Raytracing.html#buildraytracingaccelerationstructure
@@ -380,7 +479,7 @@ index 9e90e26..e822657 100644
          for descriptor in descriptors {
              // TODO: This is the same as getting build sizes apart from requiring buffers, should this be de-duped?
              let mut geometry_desc;
-@@ -1790,17 +1868,16 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1790,17 +1861,16 @@ impl crate::CommandEncoder for super::CommandEncoder {
          }
      }
  
@@ -403,7 +502,7 @@ index 9e90e26..e822657 100644
          unsafe {
              list.ResourceBarrier(&[Direct3D12::D3D12_RESOURCE_BARRIER {
                  Type: Direct3D12::D3D12_RESOURCE_BARRIER_TYPE_UAV,
-@@ -1814,18 +1891,17 @@ impl crate::CommandEncoder for super::CommandEncoder {
+@@ -1814,18 +1884,17 @@ impl crate::CommandEncoder for super::CommandEncoder {
          }
      }
  
@@ -650,10 +749,10 @@ index 63fb313..8137fcc 100644
          self.counters.bind_groups.sub(1);
      }
 diff --git a/src/dx12/mod.rs b/src/dx12/mod.rs
-index 285d635..8d763a9 100644
+index 285d635..1b4bffa 100644
 --- a/src/dx12/mod.rs
 +++ b/src/dx12/mod.rs
-@@ -86,6 +86,7 @@ mod device;
+@@ -86,9 +86,11 @@ mod device;
  mod device_creation;
  mod instance;
  mod pipeline_desc;
@@ -661,7 +760,11 @@ index 285d635..8d763a9 100644
  mod sampler;
  mod shader_compilation;
  mod suballocation;
-@@ -121,9 +122,15 @@ use crate::auxil::{
++pub use suballocation::{aqw_blocks, aqw_flush_blocks};
+ mod types;
+ mod view;
+ 
+@@ -121,9 +123,15 @@ use crate::auxil::{
      },
  };
  
@@ -678,7 +781,7 @@ index 285d635..8d763a9 100644
  }
  
  impl DynLib {
-@@ -131,7 +138,9 @@ impl DynLib {
+@@ -131,7 +139,9 @@ impl DynLib {
      where
          P: AsRef<std::ffi::OsStr>,
      {
@@ -689,7 +792,7 @@ index 285d635..8d763a9 100644
      }
  
      unsafe fn get<T>(
-@@ -749,6 +758,9 @@ struct CommandSignatures {
+@@ -749,6 +759,9 @@ struct CommandSignatures {
      dispatch: Direct3D12::ID3D12CommandSignature,
  }
  
@@ -699,7 +802,7 @@ index 285d635..8d763a9 100644
  struct DeviceShared {
      adapter: DxgiAdapter,
      zero_buffer: Direct3D12::ID3D12Resource,
-@@ -756,6 +768,15 @@ struct DeviceShared {
+@@ -756,6 +769,15 @@ struct DeviceShared {
      heap_views: descriptor::GeneralHeap,
      sampler_heap: sampler::SamplerHeap,
      private_caps: PrivateCapabilities,
@@ -715,7 +818,7 @@ index 285d635..8d763a9 100644
  }
  
  unsafe impl Send for DeviceShared {}
-@@ -783,11 +804,22 @@ pub struct Device {
+@@ -783,11 +805,22 @@ pub struct Device {
      shader_cache: Mutex<ShaderCache>,
      counters: Arc<wgt::HalCounters>,
      limits: wgt::Limits,
@@ -738,7 +841,7 @@ index 285d635..8d763a9 100644
          if self
              .shared
              .private_caps
-@@ -804,6 +836,12 @@ unsafe impl Sync for Device {}
+@@ -804,6 +837,12 @@ unsafe impl Sync for Device {}
  
  pub struct Queue {
      raw: Direct3D12::ID3D12CommandQueue,
@@ -751,7 +854,7 @@ index 285d635..8d763a9 100644
      temp_lists: Mutex<Vec<Option<Direct3D12::ID3D12CommandList>>>,
      idle_fence: Direct3D12::ID3D12Fence,
      idle_event: Event,
-@@ -991,8 +1029,12 @@ pub struct CommandEncoder {
+@@ -991,8 +1030,12 @@ pub struct CommandEncoder {
      intermediate_copy_bufs: Vec<Buffer>,
  
      null_rtv_handle: descriptor::Handle,
@@ -765,7 +868,7 @@ index 285d635..8d763a9 100644
      pass: PassState,
      temp: Temp,
  
-@@ -1017,7 +1059,22 @@ impl fmt::Debug for CommandEncoder {
+@@ -1017,7 +1060,22 @@ impl fmt::Debug for CommandEncoder {
  
  #[derive(Debug)]
  pub struct CommandBuffer {
@@ -789,7 +892,7 @@ index 285d635..8d763a9 100644
  }
  
  impl crate::DynCommandBuffer for CommandBuffer {}
-@@ -1247,7 +1304,7 @@ struct SamplerIndexBuffer {
+@@ -1247,7 +1305,7 @@ struct SamplerIndexBuffer {
  #[derive(Debug)]
  pub struct BindGroup {
      handle_views: Option<descriptor::DualHandle>,
@@ -798,7 +901,7 @@ index 285d635..8d763a9 100644
      dynamic_buffers: Vec<DynamicBuffer>,
  }
  
-@@ -1345,10 +1402,11 @@ pub(super) struct ShaderCacheValue {
+@@ -1345,10 +1403,11 @@ pub(super) struct ShaderCacheValue {
      shader: CompiledShader,
  }
  
@@ -811,7 +914,7 @@ index 285d635..8d763a9 100644
      Precompiled(Vec<u8>),
  }
  
-@@ -1359,10 +1417,6 @@ impl CompiledShader {
+@@ -1359,10 +1418,6 @@ impl CompiledShader {
                  pShaderBytecode: unsafe { shader.GetBufferPointer() },
                  BytecodeLength: unsafe { shader.GetBufferSize() },
              },
@@ -822,7 +925,7 @@ index 285d635..8d763a9 100644
              CompiledShader::Precompiled(shader) => Direct3D12::D3D12_SHADER_BYTECODE {
                  pShaderBytecode: shader.as_ptr().cast(),
                  BytecodeLength: shader.len(),
-@@ -1780,7 +1834,14 @@ impl crate::Queue for Queue {
+@@ -1780,7 +1835,14 @@ impl crate::Queue for Queue {
          let mut temp_lists = self.temp_lists.lock();
          temp_lists.clear();
          for cmd_buf in command_buffers {
@@ -838,7 +941,7 @@ index 285d635..8d763a9 100644
          }
  
          // Drain caller-staged waits before ExecuteCommandLists so the
-@@ -1798,6 +1859,12 @@ impl crate::Queue for Queue {
+@@ -1798,6 +1860,12 @@ impl crate::Queue for Queue {
              profiling::scope!("ID3D12CommandQueue::ExecuteCommandLists");
              unsafe { self.raw.ExecuteCommandLists(&temp_lists) }
          }
@@ -853,10 +956,10 @@ index 285d635..8d763a9 100644
              .into_device_result("Signal fence")?;
 diff --git a/src/dx12/record.rs b/src/dx12/record.rs
 new file mode 100644
-index 0000000..68c2bdb
+index 0000000..6dfa6eb
 --- /dev/null
 +++ b/src/dx12/record.rs
-@@ -0,0 +1,553 @@
+@@ -0,0 +1,535 @@
 +//! AQW build: recorded command lists.
 +//!
 +//! wgpu-core encodes every render pass into its own command buffer (plus one for the barriers
@@ -870,8 +973,9 @@ index 0000000..68c2bdb
 +//! order, into one real command list. The GPU gets the same calls in the same order; only
 +//! redundant `SetDescriptorHeaps` calls between passes are skipped.
 +//!
-+//! The method names and argument shapes mirror `ID3D12GraphicsCommandList`, so the encoder's
-+//! code calls a `Recorder` exactly as it called the list. Resources referenced by raw pointer
++//! Keep fixed-size arguments inline. The encoder emits one vertex view, viewport or
++//! scissor per call and a pair of heaps. The target list fits the existing attachment
++//! limit. No per-pass allocation for these calls. Resources referenced by raw pointer
 +//! (barriers, texture copy locations) are kept alive by wgpu-core until the submission is done,
 +//! as they were for the real list; other objects are cloned (AddRef).
 +#![allow(non_snake_case)]
@@ -880,6 +984,9 @@ index 0000000..68c2bdb
 +use core::{cell::UnsafeCell, ffi, mem::ManuallyDrop, ptr};
 +
 +use windows::core::Interface as _;
++
++type Heaps = [Option<Direct3D12::ID3D12DescriptorHeap>; 2];
++type Targets = arrayvec::ArrayVec<Direct3D12::D3D12_CPU_DESCRIPTOR_HANDLE, { crate::MAX_COLOR_ATTACHMENTS }>;
 +use windows::Win32::{
 +    Foundation,
 +    Graphics::{Direct3D, Direct3D12, Dxgi},
@@ -889,8 +996,8 @@ index 0000000..68c2bdb
 +    BeginEvent(Vec<u8>),
 +    EndEvent,
 +    SetMarker(Vec<u8>),
-+    SetDescriptorHeaps(Vec<Option<Direct3D12::ID3D12DescriptorHeap>>),
-+    VertexBuffers(u32, Vec<Direct3D12::D3D12_VERTEX_BUFFER_VIEW>),
++    SetDescriptorHeaps(Heaps),
++    VertexBuffers(u32, Direct3D12::D3D12_VERTEX_BUFFER_VIEW),
 +    GraphicsConstant(u32, u32, u32),
 +    ComputeConstant(u32, u32, u32),
 +    GraphicsTable(u32, Direct3D12::D3D12_GPU_DESCRIPTOR_HANDLE),
@@ -926,9 +1033,7 @@ index 0000000..68c2bdb
 +        offset: u64,
 +    },
 +    RenderTargets {
-+        count: u32,
-+        rtvs: Vec<Direct3D12::D3D12_CPU_DESCRIPTOR_HANDLE>,
-+        single_range: bool,
++        rtvs: Targets,
 +        dsv: Option<Direct3D12::D3D12_CPU_DESCRIPTOR_HANDLE>,
 +    },
 +    ClearRtv(
@@ -943,8 +1048,8 @@ index 0000000..68c2bdb
 +        u8,
 +        Option<Vec<Foundation::RECT>>,
 +    ),
-+    Viewports(Vec<Direct3D12::D3D12_VIEWPORT>),
-+    Scissors(Vec<Foundation::RECT>),
++    Viewports(Direct3D12::D3D12_VIEWPORT),
++    Scissors(Foundation::RECT),
 +    ResolveSubresource {
 +        dst: Direct3D12::ID3D12Resource,
 +        dst_sub: u32,
@@ -1020,15 +1125,15 @@ index 0000000..68c2bdb
 +    pub(super) unsafe fn SetMarker(&self, _metadata: u32, data: Option<*const ffi::c_void>, size: u32) {
 +        self.push(Op::SetMarker(marker_bytes(data, size)));
 +    }
-+    pub(super) unsafe fn SetDescriptorHeaps(&self, heaps: &[Option<Direct3D12::ID3D12DescriptorHeap>]) {
-+        self.push(Op::SetDescriptorHeaps(heaps.to_vec()));
++    pub(super) unsafe fn SetDescriptorHeaps(&self, heaps: Heaps) {
++        self.push(Op::SetDescriptorHeaps(heaps));
 +    }
 +    pub(super) unsafe fn IASetVertexBuffers(
 +        &self,
 +        start: u32,
-+        views: Option<&[Direct3D12::D3D12_VERTEX_BUFFER_VIEW]>,
++        view: Direct3D12::D3D12_VERTEX_BUFFER_VIEW,
 +    ) {
-+        self.push(Op::VertexBuffers(start, views.unwrap_or_default().to_vec()));
++        self.push(Op::VertexBuffers(start, view));
 +    }
 +    pub(super) unsafe fn SetGraphicsRoot32BitConstant(&self, index: u32, value: u32, offset: u32) {
 +        self.push(Op::GraphicsConstant(index, value, offset));
@@ -1137,25 +1242,12 @@ index 0000000..68c2bdb
 +    }
 +    pub(super) unsafe fn OMSetRenderTargets(
 +        &self,
-+        count: u32,
-+        rtvs: Option<*const Direct3D12::D3D12_CPU_DESCRIPTOR_HANDLE>,
-+        single_range: bool,
-+        dsv: Option<*const Direct3D12::D3D12_CPU_DESCRIPTOR_HANDLE>,
++        rtvs: &[Direct3D12::D3D12_CPU_DESCRIPTOR_HANDLE],
++        dsv: Option<Direct3D12::D3D12_CPU_DESCRIPTOR_HANDLE>,
 +    ) {
-+        // A single-handle range passes one handle; otherwise `count` handles.
-+        let len = if single_range { count.min(1) } else { count } as usize;
-+        // SAFETY: the caller passes `len` readable handles and a valid DSV pointer.
-+        let rtvs = match rtvs {
-+            Some(rtvs) if len > 0 => unsafe { core::slice::from_raw_parts(rtvs, len).to_vec() },
-+            _ => Vec::new(),
-+        };
-+        let dsv = dsv.map(|dsv| unsafe { *dsv });
-+        self.push(Op::RenderTargets {
-+            count,
-+            rtvs,
-+            single_range,
-+            dsv,
-+        });
++        // The encoder supplies one handle per attachment, including null attachments.
++        let rtvs = rtvs.iter().copied().collect();
++        self.push(Op::RenderTargets { rtvs, dsv });
 +    }
 +    pub(super) unsafe fn ClearRenderTargetView(
 +        &self,
@@ -1175,11 +1267,11 @@ index 0000000..68c2bdb
 +    ) {
 +        self.push(Op::ClearDsv(dsv, flags, depth, stencil, rects.map(<[_]>::to_vec)));
 +    }
-+    pub(super) unsafe fn RSSetViewports(&self, viewports: &[Direct3D12::D3D12_VIEWPORT]) {
-+        self.push(Op::Viewports(viewports.to_vec()));
++    pub(super) unsafe fn RSSetViewports(&self, viewport: Direct3D12::D3D12_VIEWPORT) {
++        self.push(Op::Viewports(viewport));
 +    }
-+    pub(super) unsafe fn RSSetScissorRects(&self, rects: &[Foundation::RECT]) {
-+        self.push(Op::Scissors(rects.to_vec()));
++    pub(super) unsafe fn RSSetScissorRects(&self, rect: Foundation::RECT) {
++        self.push(Op::Scissors(rect));
 +    }
 +    pub(super) unsafe fn ResolveSubresource(
 +        &self,
@@ -1265,7 +1357,7 @@ index 0000000..68c2bdb
 +/// What the list being replayed into currently has bound (see `replay`).
 +#[derive(Default)]
 +pub(super) struct ReplayState {
-+    heaps: Vec<usize>,
++    heaps: Option<[usize; 2]>,
 +}
 +
 +/// Plays `ops` into `list`, in order. Consecutive passes in one list only need their
@@ -1292,19 +1384,17 @@ index 0000000..68c2bdb
 +                    bytes.len() as u32,
 +                ),
 +                Op::SetDescriptorHeaps(heaps) => {
-+                    if heaps.is_empty() {
-+                        continue;
-+                    }
-+                    let raw: Vec<usize> = heaps
-+                        .iter()
-+                        .map(|heap| heap.as_ref().map_or(0, |heap| heap.as_raw() as usize))
-+                        .collect();
-+                    if raw != state.heaps {
++                    let raw = heaps.each_ref().map(|heap| {
++                        heap.as_ref().map_or(0, |heap| heap.as_raw() as usize)
++                    });
++                    if Some(raw) != state.heaps {
 +                        list.SetDescriptorHeaps(&heaps);
-+                        state.heaps = raw;
++                        state.heaps = Some(raw);
 +                    }
 +                }
-+                Op::VertexBuffers(start, views) => list.IASetVertexBuffers(start, Some(&views)),
++                Op::VertexBuffers(start, view) => {
++                    list.IASetVertexBuffers(start, Some(core::slice::from_ref(&view)))
++                }
 +                Op::GraphicsConstant(i, v, o) => list.SetGraphicsRoot32BitConstant(i, v, o),
 +                Op::ComputeConstant(i, v, o) => list.SetComputeRoot32BitConstant(i, v, o),
 +                Op::GraphicsTable(i, t) => list.SetGraphicsRootDescriptorTable(i, t),
@@ -1349,15 +1439,10 @@ index 0000000..68c2bdb
 +                    dst,
 +                    offset,
 +                } => list.ResolveQueryData(&heap, ty, start, count, &dst, offset),
-+                Op::RenderTargets {
-+                    count,
-+                    rtvs,
-+                    single_range,
-+                    dsv,
-+                } => list.OMSetRenderTargets(
-+                    count,
++                Op::RenderTargets { rtvs, dsv } => list.OMSetRenderTargets(
++                    rtvs.len() as u32,
 +                    (!rtvs.is_empty()).then(|| rtvs.as_ptr()),
-+                    single_range,
++                    false,
 +                    dsv.as_ref().map(ptr::from_ref),
 +                ),
 +                Op::ClearRtv(rtv, color, rects) => {
@@ -1366,8 +1451,8 @@ index 0000000..68c2bdb
 +                Op::ClearDsv(dsv, flags, depth, stencil, rects) => {
 +                    list.ClearDepthStencilView(dsv, flags, depth, stencil, rects.as_deref())
 +                }
-+                Op::Viewports(viewports) => list.RSSetViewports(&viewports),
-+                Op::Scissors(rects) => list.RSSetScissorRects(&rects),
++                Op::Viewports(viewport) => list.RSSetViewports(core::slice::from_ref(&viewport)),
++                Op::Scissors(rect) => list.RSSetScissorRects(core::slice::from_ref(&rect)),
 +                Op::ResolveSubresource {
 +                    dst,
 +                    dst_sub,
@@ -1441,10 +1526,17 @@ index ff41e50..21d9306 100644
          Err(e) => {
              let mut full_msg = format!("FXC D3DCompile error ({e})");
 diff --git a/src/dx12/suballocation.rs b/src/dx12/suballocation.rs
-index 89c7dc4..052eeea 100644
+index 89c7dc4..3d918a8 100644
 --- a/src/dx12/suballocation.rs
 +++ b/src/dx12/suballocation.rs
-@@ -22,6 +22,8 @@ enum AllocationInner {
+@@ -1,4 +1,5 @@
+-use alloc::sync::Arc;
++use alloc::{sync::Arc, vec::Vec};
++use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+ 
+ use gpu_allocator::{d3d12::AllocationCreateDesc, MemoryLocation};
+ use parking_lot::Mutex;
+@@ -22,6 +23,8 @@ enum AllocationInner {
      /// This resource is suballocated from a heap.
      Placed {
          inner: gpu_allocator::d3d12::Allocation,
@@ -1453,7 +1545,7 @@ index 89c7dc4..052eeea 100644
      },
      /// This resource is a committed resource and does not belong to a
      /// suballocated heap. We store an approximate size, so we can manage our counters
-@@ -41,7 +43,10 @@ pub(crate) struct Allocation {
+@@ -41,7 +44,10 @@ pub(crate) struct Allocation {
  impl Allocation {
      pub fn placed(inner: gpu_allocator::d3d12::Allocation, ty: AllocationType) -> Self {
          Self {
@@ -1465,7 +1557,7 @@ index 89c7dc4..052eeea 100644
              ty,
          }
      }
-@@ -55,7 +60,7 @@ impl Allocation {
+@@ -55,7 +61,7 @@ impl Allocation {
  
      pub fn size(&self) -> u64 {
          match self.inner {
@@ -1474,16 +1566,52 @@ index 89c7dc4..052eeea 100644
              AllocationInner::Committed { size } => size,
          }
      }
-@@ -64,6 +69,8 @@ impl Allocation {
+@@ -64,20 +70,44 @@ impl Allocation {
  #[derive(Clone)]
  pub(crate) struct Allocator {
      inner: Arc<Mutex<gpu_allocator::d3d12::Allocator>>,
 +    /// AQW build: for texture kinds 1 and 2 (see `crate::aqw_texture_kind`).
 +    kinds: [Arc<Mutex<gpu_allocator::d3d12::Allocator>>; 2],
++    /// AQW build: all textures from one allocator, whose blocks are filled one after the other
++    /// (see `gpu_allocator::d3d12::AQW_PACKED`).
++    packed: bool,
      device_memblock_size: u64,
      host_memblock_size: u64,
      pub memory_budget_thresholds: wgt::MemoryBudgetThresholds,
-@@ -88,9 +95,22 @@ impl Allocator {
+ }
+ 
++/// AQW build: the most a block of memory the processor writes to has, with `packed`.
++const PACKED_HOST_BLOCK: u64 = 8 << 20;
++
+ impl Allocator {
+     pub(crate) fn new(
+         raw: &Direct3D12::ID3D12Device,
+         memory_hints: &wgt::MemoryHints,
+         memory_budget_thresholds: wgt::MemoryBudgetThresholds,
+     ) -> Result<Self, crate::DeviceError> {
++        // `RUFFLE_LOOSE_GPU_MEMORY=1` (comparisons): the blocks as gpu-allocator fills them, and
++        // allocators apart for the kinds of textures.
++        let packed = std::env::var_os("RUFFLE_LOOSE_GPU_MEMORY").is_none();
++        gpu_allocator::d3d12::AQW_PACKED.store(packed, Ordering::Relaxed);
++
+         let allocation_sizes = AllocationSizes::from_memory_hints(memory_hints);
+         let device_memblock_size = allocation_sizes.min_device_memblock_size;
+         let host_memblock_size = allocation_sizes.min_host_memblock_size;
++        // AQW build: what is on its way to the graphics card is a few MB (and that memory is
++        // ordinary RAM: 95 MB were held for 14).
++        let allocation_sizes = if packed {
++            AllocationSizes {
++                max_host_memblock_size: host_memblock_size
++                    .max(PACKED_HOST_BLOCK.min(allocation_sizes.max_host_memblock_size)),
++                ..allocation_sizes
++            }
++        } else {
++            allocation_sizes
++        };
+ 
+         let allocator_desc = gpu_allocator::d3d12::AllocatorCreateDesc {
+             device: gpu_allocator::d3d12::ID3D12DeviceVersion::Device(raw.clone()),
+@@ -88,9 +118,23 @@ impl Allocator {
          let allocator = gpu_allocator::d3d12::Allocator::new(&allocator_desc).inspect_err(|e| {
              log::error!("Failed to create d3d12 allocator, error: {e}");
          })?;
@@ -1503,10 +1631,11 @@ index 89c7dc4..052eeea 100644
          Ok(Self {
              inner: Arc::new(Mutex::new(allocator)),
 +            kinds,
++            packed,
              device_memblock_size,
              host_memblock_size,
              memory_budget_thresholds,
-@@ -99,6 +119,21 @@ impl Allocator {
+@@ -99,6 +143,21 @@ impl Allocator {
  
      pub(crate) fn generate_report(&self) -> wgt::AllocatorReport {
          let mut upstream = self.inner.lock().generate_report();
@@ -1528,7 +1657,111 @@ index 89c7dc4..052eeea 100644
  
          let allocations = upstream
              .allocations
-@@ -267,8 +302,12 @@ impl<'a> DeviceAllocationContext<'a> {
+@@ -128,6 +187,103 @@ impl Allocator {
+     }
+ }
+ 
++/// AQW build: how long making and giving back memory blocks took so far, in ns: all of them,
++/// and the longest.
++static MADE_IN: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
++static FREED_IN: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
++
++/// AQW build: how many memory blocks were made so far, and the ms those took: all, the longest;
++/// and the same for those given back.
++pub fn aqw_blocks() -> [(u32, f64, f64); 2] {
++    use gpu_allocator::d3d12::{AQW_BLOCKS_FREED, AQW_BLOCKS_MADE};
++    [(&AQW_BLOCKS_MADE, &MADE_IN), (&AQW_BLOCKS_FREED, &FREED_IN)].map(|(count, took)| {
++        let ms = |i: usize| took[i].load(Ordering::Relaxed) as f64 / 1e6;
++        (count.load(Ordering::Relaxed), ms(0), ms(1))
++    })
++}
++
++/// Does `what`, and adds how long that took to `took` if `count` went up.
++fn timed<R>(count: &AtomicU32, took: &[AtomicU64; 2], what: impl FnOnce() -> R) -> R {
++    let (before, start) = (count.load(Ordering::Relaxed), std::time::Instant::now());
++    let result = what();
++    if count.load(Ordering::Relaxed) != before {
++        let ns = start.elapsed().as_nanos() as u64;
++        took[0].fetch_add(ns, Ordering::Relaxed);
++        took[1].fetch_max(ns, Ordering::Relaxed);
++    }
++    result
++}
++
++/// AQW build: the time in ms, for the blocks that are empty (see `AQW_PACKED`).
++fn tell_time() {
++    static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
++    let now = START.get_or_init(std::time::Instant::now).elapsed().as_millis() as u32;
++    gpu_allocator::d3d12::AQW_NOW.store(now, Ordering::Relaxed);
++}
++
++fn allocate(
++    allocator: &mut gpu_allocator::d3d12::Allocator,
++    desc: &AllocationCreateDesc<'_>,
++) -> gpu_allocator::Result<gpu_allocator::d3d12::Allocation> {
++    tell_time();
++    let mut allocate =
++        || timed(&gpu_allocator::d3d12::AQW_BLOCKS_MADE, &MADE_IN, || allocator.allocate(desc));
++    match allocate() {
++        Err(gpu_allocator::AllocationError::OutOfMemory) => {}
++        result => return result,
++    }
++    // Once more, without the blocks that are kept a while longer than they're needed.
++    allocator.aqw_release_empty();
++    drop(allocator.aqw_take_freed());
++    aqw_flush_blocks();
++    allocator.allocate(desc)
++}
++
++/// AQW build: gives memory blocks back to the system on a thread of its own: that takes 3 to 7
++/// ms a block, too long to do it between two pictures.
++fn give_back(blocks: Vec<Direct3D12::ID3D12Heap>) {
++    if let Err(blocks) = to_giver(GiveBack::Blocks(blocks)) {
++        drop(blocks);
++    }
++}
++
++enum GiveBack {
++    Blocks(Vec<Direct3D12::ID3D12Heap>),
++    /// Told when everything before it is done.
++    Flush(std::sync::mpsc::Sender<()>),
++}
++
++/// Returns `job` if there's no such thread.
++fn to_giver(job: GiveBack) -> Result<(), GiveBack> {
++    static GIVER: std::sync::OnceLock<Option<std::sync::mpsc::Sender<GiveBack>>> =
++        std::sync::OnceLock::new();
++    let giver = GIVER.get_or_init(|| {
++        let (sender, jobs) = std::sync::mpsc::channel();
++        let work = move || {
++            for job in jobs {
++                match job {
++                    GiveBack::Blocks(blocks) => drop(blocks),
++                    GiveBack::Flush(done) => drop(done.send(())),
++                }
++            }
++        };
++        let thread = std::thread::Builder::new().name("gpu memory".into()).spawn(work);
++        thread.ok().map(|_| sender)
++    });
++    match giver {
++        Some(giver) => giver.send(job).map_err(|error| error.0),
++        None => Err(job),
++    }
++}
++
++/// AQW build: waits until the memory blocks on their way back to the system are there.
++pub fn aqw_flush_blocks() {
++    let (done, wait) = std::sync::mpsc::channel();
++    if to_giver(GiveBack::Flush(done)).is_ok() {
++        let _ = wait.recv_timeout(std::time::Duration::from_secs(2));
++    }
++}
++
+ /// To allow us to construct buffers from both a `Device` and `CommandEncoder`
+ /// without needing each function to take a million arguments, we create a
+ /// borrowed context struct that contains the relevant members.
+@@ -267,8 +423,26 @@ impl<'a> DeviceAllocationContext<'a> {
          };
          counter.sub(allocation.size() as isize);
  
@@ -1539,17 +1772,41 @@ index 89c7dc4..052eeea 100644
 +                0 => &self.mem_allocator.inner,
 +                kind => &self.mem_allocator.kinds[kind as usize - 1],
 +            };
-+            match allocator.lock().free(inner) {
++            tell_time();
++            let count = &gpu_allocator::d3d12::AQW_BLOCKS_FREED;
++            let freed = timed(count, &FREED_IN, || {
++                let mut allocator = allocator.lock();
++                allocator.free(inner)?;
++                let blocks = allocator.aqw_take_freed();
++                drop(allocator);
++                match (blocks.is_empty(), self.mem_allocator.packed) {
++                    (true, _) => {}
++                    (false, true) => give_back(blocks),
++                    (false, false) => drop(blocks),
++                }
++                Ok::<_, gpu_allocator::AllocationError>(())
++            });
++            match freed {
                  Ok(_) => (),
                  // TODO: Don't panic here
                  Err(e) => panic!("Failed to destroy dx12 {:?}, {e}", allocation.ty),
-@@ -326,9 +365,13 @@ impl<'a> DeviceAllocationContext<'a> {
+@@ -299,7 +473,7 @@ impl<'a> DeviceAllocationContext<'a> {
+             resource_category: gpu_allocator::d3d12::ResourceCategory::from(&raw_desc),
+         };
+ 
+-        let allocation = allocator.allocate(&allocation_desc)?;
++        let allocation = allocate(&mut allocator, &allocation_desc)?;
+         let mut resource = None;
+         unsafe {
+             self.raw.CreatePlacedResource(
+@@ -326,9 +500,14 @@ impl<'a> DeviceAllocationContext<'a> {
          allocation_info: Direct3D12::D3D12_RESOURCE_ALLOCATION_INFO,
          location: MemoryLocation,
      ) -> Result<(Direct3D12::ID3D12Resource, Allocation), crate::DeviceError> {
 -        let name = desc.label.unwrap_or("Unlabeled texture");
 +        let kind = crate::aqw_kind();
 +        let name = desc.label.unwrap_or(crate::aqw_kind_name(kind));
++        let kind = if self.mem_allocator.packed { 0 } else { kind };
  
 -        let mut allocator = self.mem_allocator.inner.lock();
 +        let mut allocator = match kind {
@@ -1559,7 +1816,16 @@ index 89c7dc4..052eeea 100644
  
          let allocation_desc = AllocationCreateDesc {
              name,
-@@ -353,7 +396,14 @@ impl<'a> DeviceAllocationContext<'a> {
+@@ -338,7 +517,7 @@ impl<'a> DeviceAllocationContext<'a> {
+             resource_category: gpu_allocator::d3d12::ResourceCategory::from(&raw_desc),
+         };
+ 
+-        let allocation = allocator.allocate(&allocation_desc)?;
++        let allocation = allocate(&mut allocator, &allocation_desc)?;
+         let mut resource = None;
+         unsafe {
+             self.raw.CreatePlacedResource(
+@@ -353,7 +532,14 @@ impl<'a> DeviceAllocationContext<'a> {
          .into_device_result("Placed texture creation")?;
  
          let resource = resource.ok_or(crate::DeviceError::Unexpected)?;
@@ -1575,6 +1841,15 @@ index 89c7dc4..052eeea 100644
  
          Ok((resource, wrapped_allocation))
      }
+@@ -377,7 +563,7 @@ impl<'a> DeviceAllocationContext<'a> {
+             resource_category: gpu_allocator::d3d12::ResourceCategory::from(&raw_desc),
+         };
+ 
+-        let allocation = allocator.allocate(&allocation_desc)?;
++        let allocation = allocate(&mut allocator, &allocation_desc)?;
+         let mut resource = None;
+         unsafe {
+             self.raw.CreatePlacedResource(
 diff --git a/src/dynamic/command.rs b/src/dynamic/command.rs
 index aca5bbc..73e36db 100644
 --- a/src/dynamic/command.rs
@@ -1835,7 +2110,7 @@ index c9c48c3..acfcf2a 100644
  
  impl crate::Adapter for super::Adapter {
 diff --git a/src/vulkan/adapter.rs b/src/vulkan/adapter.rs
-index 196daf4..ce47f50 100644
+index 196daf4..b973c3f 100644
 --- a/src/vulkan/adapter.rs
 +++ b/src/vulkan/adapter.rs
 @@ -2501,6 +2501,36 @@ impl super::Adapter {
@@ -1892,21 +2167,38 @@ index 196daf4..ce47f50 100644
  
          let buffer_device_address = enabled_extensions.contains(&khr::buffer_device_address::NAME);
  
-@@ -2959,8 +2990,20 @@ impl super::Adapter {
+@@ -2959,8 +2990,37 @@ impl super::Adapter {
                  physical_device: self.raw,
                  debug_settings: Default::default(),
                  buffer_device_address,
 -                allocation_sizes,
 +                allocation_sizes: allocation_sizes.into(),
              })?;
++        // AQW: on integrated Radeon, growing 8/16/32/64 MiB blocks during the
++        // first effects can stall texture creation. Only the transient layer pool
++        // gets a 32 MiB block size. Keep explicit memory hints and test overrides.
++        let fixed_layer_blocks = cfg!(windows)
++            && self.phd_capabilities.properties.vendor_id == crate::auxil::db::amd::VENDOR
++            && self.phd_capabilities.properties.device_type == vk::PhysicalDeviceType::INTEGRATED_GPU
++            && matches!(memory_hints, wgt::MemoryHints::MemoryUsage)
++            && std::env::var_os("RUFFLE_POOLED_BLOCK_MB").is_none();
 +        let kind_allocator = |kind: u8| {
++            let sizes = if kind == 1 && fixed_layer_blocks {
++                AllocationSizes {
++                    min_device_memblock_size: 32 << 20,
++                    max_device_memblock_size: 32 << 20,
++                    ..allocation_sizes
++                }
++            } else {
++                crate::aqw_kind_sizes(allocation_sizes, kind)
++            };
 +            gpu_allocator::vulkan::Allocator::new(&gpu_allocator::vulkan::AllocatorCreateDesc {
 +                instance: self.instance.raw.clone(),
 +                device: shared.raw.clone(),
 +                physical_device: self.raw,
 +                debug_settings: Default::default(),
 +                buffer_device_address,
-+                allocation_sizes: crate::aqw_kind_sizes(allocation_sizes, kind).into(),
++                allocation_sizes: sizes.into(),
 +            })
 +            .map(Mutex::new)
 +        };
@@ -1914,7 +2206,7 @@ index 196daf4..ce47f50 100644
  
          let desc_allocator = super::descriptor::DescriptorAllocator::new(
              if let Some(di) = self.phd_capabilities.descriptor_indexing {
-@@ -2973,6 +3016,7 @@ impl super::Adapter {
+@@ -2973,6 +3033,7 @@ impl super::Adapter {
          let device = super::Device {
              shared,
              mem_allocator: Mutex::new(mem_allocator),
