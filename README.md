@@ -27,22 +27,29 @@ All the changes are inside the player:
 - drawing work spread over all CPU cores
 - avatar effects and glows drawn together on shared canvases instead of one by one (since 1.3:
   several times faster on laptops and built-in graphics)
+- whole stacks of glows and see-through layers drawn in one go, and moving capes and wings drawn from a
+  recording (since 3.0.0: 1.2 to 3 times as fast as 2.0.3, depending on the room and the graphics card)
 - much less work per frame in fights and when changing rooms
 - fixed memory leaks that made long sessions slower and slower
 - smoother mouse handling and frame pacing
 - fixes for crashes on AMD graphics and on graphics cards that run out of memory, and much less
   graphics memory used in heavy fights
+- menus that scroll and windows that drag smoothly (with frame interpolation on)
 
 It **does not** change gameplay, automate anything, or give any advantage. It just draws the same game faster.
 
 ## How much faster?
 
+Version 3.0.0 against 2.0.3, in the same rooms (DirectX 12, Quality High, frame interpolation on, no FPS limit):
+Yulgar with 60 players **169 → 301 FPS** on an RTX 5090 and **29 → 36** on built-in AMD graphics; Battleon Town
+with glowing outfits **161 → 506** and **37 → 56**.
+
 In crowded rooms like Yulgar, Mugetsu held a steady **24 FPS** in testing (at a 24 FPS game setting).
 On the same PC, Flash drops to **7–10 FPS** and standard Ruffle to **8–16 FPS**: Mugetsu is
 **up to 3× faster** than both.
 
-On a laptop with Intel UHD 620 graphics (Quality Low), version 1.3 holds **30 FPS** in a crowded room
-where version 1.2 managed about 20, and draws each frame about **3.5× faster**.
+On a laptop with Intel UHD 620 graphics (Quality Low), version 3.0.0 holds **30 FPS** in Ultra Alteon where
+2.0.3 managed about 25, and runs Battleon Town full of glowing outfits at **18 FPS** instead of 11.
 
 ## Requirements
 
@@ -51,8 +58,9 @@ where version 1.2 managed about 20, and draws each frame about **3.5× faster**.
   or macOS 11 (Big Sur) or newer on Apple silicon or Intel (uses Metal; details in the README inside
   the macOS download)
 - A graphics card with **DirectX 12** or **Vulkan** (NVIDIA GTX 600 / AMD Radeon HD 7000 / Intel 6th-gen Core or newer).
-  Since 2.0.0 Mugetsu uses DirectX 12 on Windows: it is as fast as Vulkan or faster in the game and the graphics
-  driver holds far less memory. Without DirectX 12, or if it does not start, Mugetsu uses Vulkan and tells you so.
+  On Windows Mugetsu uses DirectX 12, where the graphics driver holds far less memory, and Vulkan on AMD
+  graphics (since 3.0.0; some players had crashes with DirectX 12 there). If one of the two is missing or does
+  not start, Mugetsu uses the other and tells you so.
   To choose yourself, **right-click Mugetsu's title bar** → Graphics: Automatic, Vulkan or DirectX 12
   (try the other one if the window stays black or stutters).
 - **Graphics memory:** 2 GB minimum (with AQW's Quality set to **Low**), 4 GB or more recommended
@@ -65,6 +73,10 @@ where version 1.2 managed about 20, and draws each frame about **3.5× faster**.
 2. Run `Mugetsu.exe`. The first time, Windows may say *"Windows protected your PC"* because the program
    isn't signed by a known publisher: click **More info → Run anyway**.
 3. Log in as usual.
+
+**Updating (Windows):** from 3.0.0 on, Mugetsu tells you when a new version is out, and **Update now** puts it in
+place. The version you had stays in the folder: right-click the game → **Go back to ...** switches back. Coming
+from 2.0.3 or older, download the zip once more by hand.
 
 **macOS:** unzip the `-macos-universal.zip` and open `Mugetsu.app`. The first time, macOS blocks it
 because it isn't notarized by Apple: open **System Settings → Privacy & Security**, click **Open Anyway**
@@ -87,14 +99,15 @@ pixels and stretches the picture over the window, a little softer and faster.
 - **Your password never touches Mugetsu**: you log in on AQW's own login screen, loaded from Artix's servers.
 - **No tracking or telemetry.** The only connections are to Artix's game servers; once, to Cisco to
   download the free OpenH264 video decoder Ruffle uses for in-game videos; and once at startup, to
-  GitHub to check whether there's a newer Mugetsu version (nothing about you is sent; it only shows a
-  message, nothing is downloaded). To switch the check off, put an empty file named `no-update-check`
+  GitHub to check whether there's a newer Mugetsu version (nothing about you is sent). A new version
+  is only downloaded if you click **Update now**: from this page's releases, and it is only used if its SHA-256
+  matches the one GitHub lists. To switch the check off, put an empty file named `no-update-check`
   next to `Mugetsu.exe`.
 - **The log file contains no account details** (no email, username or chat).
 - **Open source.** All of Mugetsu's code is public in the [`source`](source) folder (GPL-3.0), and from version
   1.3.1 on, every release is built from it by GitHub Actions: each build's page shows its log and the SHA-256 of
   the zip it made.
-- **VirusTotal (version 2.0.3):** [zip 0/67](https://www.virustotal.com/gui/file/64bdc62bb06a39d0c12bbc81776b24b6320cecdee6e588d3e9db2f8489021631) · [Mugetsu.exe 0/64](https://www.virustotal.com/gui/file/328ca682f73a75af40b0ad3e005ff98880f5b022749357f94e065668350ab61a) · [Linux archive 0/62](https://www.virustotal.com/gui/file/18a1fd0914a27f292e4bbf8e6f7cba2db84dffe28e8bb8f2bcbec33287ba9503) · [macOS zip 0/65](https://www.virustotal.com/gui/file/50904cb70a836141d025afcdbbd741684902b4b5de9ad28d19e2795dd8f2ac5c)
+- **VirusTotal (version 3.0.0):** [zip 0/60](https://www.virustotal.com/gui/file/199eaa80d9e21d9f0c5b0ce576f7fd020034cbc7de24b66cb7da4ad0f7dc3441) · [Mugetsu.exe 0/70](https://www.virustotal.com/gui/file/633ce4849eeb215a1a3f1a74e6a33eb3a25a963c97e06db69f6634f2b19cc3e8) · [Linux archive 0/62](https://www.virustotal.com/gui/file/673d300418c7f417790d602af054f5eef0f02acd975d8d869ed4df1880190871) · [macOS zip 0/67](https://www.virustotal.com/gui/file/50b34bbe381ef0098760b2c9c0396c56a6b24f0183874ced2f846b4af7b5a76e)
 - **SHA-256** of each release file is listed on its release page, so you can check your download.
 
 ## FAQ
@@ -118,7 +131,7 @@ or read the source code it's built from.
 ## Licenses
 
 Mugetsu's own changes are licensed under the [GPL-3.0](LICENSE); the source is in the [`source`](source) folder.
-Mugetsu is a modified build of Ruffle (MIT / Apache-2.0) with modified wgpu-core, wgpu-hal (MIT / Apache-2.0)
-and gc-arena (MIT / CC0). License texts for these and all other included libraries and fonts are in the
+Mugetsu is a modified build of Ruffle (MIT / Apache-2.0) with modified wgpu-core, wgpu-hal,
+gpu-allocator, lyon_path, lyon_algorithms (MIT / Apache-2.0) and gc-arena (MIT / CC0). License texts for these and all other included libraries and fonts are in the
 `LICENSES` folder and `THIRD-PARTY-NOTICES.txt` in the download. OpenH264 Video Codec provided by
 Cisco Systems, Inc.
